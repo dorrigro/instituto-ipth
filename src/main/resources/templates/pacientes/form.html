@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::section})}">
+<body>
+<section>
+    <article class="card form-card">
+        <form th:action="@{/pacientes}" method="post" th:if="${podeEditar or item == null}">
+            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <input type="hidden" name="id" th:if="${item != null}" th:value="${item.id}"/>
+            <div class="grid two">
+                <label>Nome completo
+                    <input name="nome" required maxlength="180" th:value="${item != null} ? ${item.nomeCompleto} : ''"/>
+                </label>
+                <label>CPF
+                    <input name="cpf" required maxlength="14" th:value="${cpf}" placeholder="somente números"/>
+                </label>
+                <label>Telefone
+                    <input name="telefone" maxlength="20" th:value="${telefone}"/>
+                </label>
+                <label>E-mail
+                    <input name="email" maxlength="180" th:value="${email}"/>
+                </label>
+                <label>Nascimento
+                    <input type="date" name="nascimento" th:value="${item != null} ? ${item.nascimento} : ''"/>
+                </label>
+                <label>Terapeuta
+                    <select name="terapeutaId">
+                        <option value="">Não atribuído</option>
+                        <option th:each="t : ${terapeutas}" th:value="${t.id}" th:text="${t.nomeCompleto}"
+                                th:selected="${item != null and item.terapeuta != null and item.terapeuta.id == t.id}"></option>
+                    </select>
+                </label>
+                <label>Status
+                    <select name="status">
+                        <option th:each="st : ${status}" th:value="${st}" th:text="${st}"
+                                th:selected="${item != null} ? ${item.status == st} : ${st.name() == 'ATIVO'}"></option>
+                    </select>
+                </label>
+            </div>
+            <label>Observação da recepção (não é prontuário)
+                <textarea name="obs" maxlength="500" rows="3" th:text="${item != null} ? ${item.observacaoRecepcao} : ''"></textarea>
+            </label>
+            <button class="btn" type="submit">Salvar com proteção</button>
+        </form>
+        <div th:if="${item != null and !podeEditar}">
+            <p><strong th:text="${item.nomeCompleto}">Nome</strong></p>
+            <p class="muted">O seu perfil vê apenas o necessário para o cuidado clínico.</p>
+        </div>
+    </article>
+</section>
+</body>
+</html>

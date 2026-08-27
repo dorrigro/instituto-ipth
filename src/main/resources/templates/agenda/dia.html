@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::section})}">
+<body>
+<section>
+    <form class="toolbar" method="get" th:action="@{/agenda}">
+        <input type="date" name="data" th:value="${dia}"/>
+        <button class="btn ghost" type="submit">Ver dia</button>
+    </form>
+    <article class="card form-card" th:if="${podeAgendar}">
+        <h2>Novo horário</h2>
+        <form th:action="@{/agenda}" method="post" class="grid two">
+            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <label>Paciente
+                <select name="pacienteId" required>
+                    <option value="">Selecione</option>
+                    <option th:each="p : ${pacientes}" th:value="${p.id}" th:text="${p.nomeCompleto}"></option>
+                </select>
+            </label>
+            <label>Terapeuta
+                <select name="terapeutaId" required>
+                    <option value="">Selecione</option>
+                    <option th:each="t : ${terapeutas}" th:value="${t.id}" th:text="${t.nomeCompleto}"></option>
+                </select>
+            </label>
+            <label>Início
+                <input type="datetime-local" name="inicio" required/>
+            </label>
+            <label>Duração (min)
+                <input type="number" name="duracao" min="20" max="180" value="50" required/>
+            </label>
+            <label>Tipo
+                <select name="tipo">
+                    <option>INDIVIDUAL</option>
+                    <option>CASAL</option>
+                    <option>FAMILIAR</option>
+                    <option>GRUPO</option>
+                </select>
+            </label>
+            <div class="actions"><button class="btn" type="submit">Agendar</button></div>
+        </form>
+    </article>
+    <article class="card">
+        <header class="card-h"><h2>Sessões</h2></header>
+        <table class="tbl" th:if="${!sessoes.isEmpty()}">
+            <thead>
+            <tr><th>Horário</th><th>Paciente</th><th>Terapeuta</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${sessoes}">
+                <td>
+                    <span th:text="${#temporals.format(s.inicioLocal, 'HH:mm')}">09:00</span>
+                </td>
+                <td th:text="${s.paciente.nomeCompleto}">Nome</td>
+                <td th:text="${s.terapeuta.nomeCompleto}">Terapeuta</td>
+                <td><span class="pill" th:classappend="${#strings.toLowerCase(s.status)}" th:text="${s.status}">AGENDADA</span></td>
+                <td class="row-actions">
+                    <form th:if="${isRec}" th:action="@{/agenda/{id}/status(id=${s.id})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="hidden" name="status" value="PRESENTE"/>
+                        <button class="linkish" type="submit">Check-in</button>
+                    </form>
+                    <form th:if="${isRec}" th:action="@{/agenda/{id}/status(id=${s.id})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="hidden" name="status" value="FALTA"/>
+                        <button class="linkish" type="submit" data-confirm="Registrar falta?">Falta</button>
+                    </form>
+                    <form th:if="${isRec}" th:action="@{/agenda/{id}/status(id=${s.id})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="hidden" name="status" value="CANCELADA"/>
+                        <button class="linkish" type="submit" data-confirm="Cancelar sessão?">Cancelar</button>
+                    </form>
+                    <a th:if="${isTer}" class="btn ghost sm" th:href="@{/prontuario/{id}(id=${s.id})}">Nota clínica</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="empty" th:if="${sessoes.isEmpty()}">Agenda livre neste dia.</p>
+    </article>
+</section>
+</body>
+</html>

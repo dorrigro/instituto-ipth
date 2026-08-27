@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(content)">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="robots" content="noindex,nofollow,noarchive"/>
+    <meta name="referrer" content="no-referrer"/>
+    <title th:text="${titulo != null} ? ${titulo} + ' · Harmonia' : 'Instituto Harmonia'">Instituto Harmonia</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<div class="shell">
+    <aside class="rail">
+        <div class="brand">
+            <span class="mark">H</span>
+            <div>
+                <strong th:text="${clinica.nome}">Instituto Harmonia</strong>
+                <small>Clínica protegida</small>
+            </div>
+        </div>
+        <nav>
+            <a th:href="@{/painel}" th:classappend="${titulo == 'Painel'} ? ' on'">Painel</a>
+            <a th:if="${podePacientes}" th:href="@{/pacientes}" th:classappend="${titulo == 'Pacientes' or titulo == 'Novo paciente' or titulo == 'Paciente'} ? ' on'">Pacientes</a>
+            <a th:href="@{/agenda}" th:classappend="${titulo == 'Agenda'} ? ' on'">Agenda</a>
+            <a th:if="${isTer}" th:href="@{/agenda}" th:classappend="${titulo == 'Prontuário'} ? ' on'">Prontuário</a>
+            <a th:if="${isFin}" th:href="@{/financeiro}" th:classappend="${titulo == 'Financeiro'} ? ' on'">Financeiro</a>
+            <a th:if="${isAdmin}" th:href="@{/admin/usuarios}" th:classappend="${titulo == 'Equipe'} ? ' on'">Equipe</a>
+            <a th:if="${isAdmin}" th:href="@{/admin/auditoria}" th:classappend="${titulo == 'Auditoria'} ? ' on'">Auditoria</a>
+            <a th:if="${isAdmin}" th:href="@{/admin/clinica}" th:classappend="${titulo == 'Instituição'} ? ' on'">Instituição</a>
+        </nav>
+        <form class="sair" th:action="@{/sair}" method="post">
+            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit">Encerrar sessão</button>
+        </form>
+    </aside>
+    <main class="stage">
+        <header class="top">
+            <div>
+                <p class="kicker" th:text="${papel}">ADMIN</p>
+                <h1 th:text="${titulo}">Painel</h1>
+            </div>
+            <div class="who" th:if="${eu != null}">
+                <span th:text="${eu.nomeCompleto}">Nome</span>
+                <small th:text="${eu.login}">login</small>
+            </div>
+        </header>
+        <div class="flash ok" th:if="${ok}" th:text="${ok}"></div>
+        <div class="flash bad" th:if="${erro}" th:text="${erro}"></div>
+        <div class="page">
+            <th:block th:replace="${content}"/>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

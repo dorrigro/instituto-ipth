@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::section})}">
+<body>
+<section>
+    <form class="toolbar" method="get" th:action="@{/pacientes}">
+        <input type="search" name="q" th:value="${q}" maxlength="80" placeholder="Nome ou CPF" />
+        <button class="btn ghost" type="submit">Buscar</button>
+        <a th:if="${podeEditar}" class="btn" th:href="@{/pacientes/novo}">Novo paciente</a>
+    </form>
+    <article class="card">
+        <table class="tbl" th:if="${!itens.isEmpty()}">
+            <thead>
+            <tr><th>Nome</th><th>CPF</th><th>Terapeuta</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${itens}">
+                <td><a th:href="@{/pacientes/{id}(id=${p.id})}" th:text="${p.nome}">Nome</a></td>
+                <td class="mono" th:text="${p.cpf}">***</td>
+                <td th:text="${p.terapeuta}">—</td>
+                <td><span class="pill" th:classappend="${#strings.toLowerCase(p.status)}" th:text="${p.status}">ATIVO</span></td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="empty" th:if="${itens.isEmpty()}">Nenhum paciente visível para o seu perfil.</p>
+    </article>
+</section>
+</body>
+</html>

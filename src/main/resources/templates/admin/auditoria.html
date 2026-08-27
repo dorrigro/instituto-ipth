@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::section})}">
+<body>
+<section>
+    <article class="card">
+        <p class="hint">Trilha de ações. Detalhes clínicos nunca entram neste registro.</p>
+        <table class="tbl">
+            <thead>
+            <tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Alvo</th><th>IP</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${itens}">
+                <td th:text="${#temporals.format(a.criadoLocal, 'dd/MM HH:mm')}">data</td>
+                <td class="mono" th:text="${a.atorLogin}">login</td>
+                <td th:text="${a.acao}">acao</td>
+                <td th:text="${a.entidade + ' ' + a.entidadeId}">alvo</td>
+                <td class="mono" th:text="${a.ip}">ip</td>
+            </tr>
+            </tbody>
+        </table>
+    </article>
+</section>
+</body>
+</html>

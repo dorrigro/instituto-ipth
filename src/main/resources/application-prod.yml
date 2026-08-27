@@ -1,0 +1,23 @@
+server:
+  port: ${HARMONIA_PORT:8443}
+  servlet:
+    session:
+      cookie:
+        secure: true
+
+spring:
+  datasource:
+    url: ${HARMONIA_DB_URL}
+    username: ${HARMONIA_DB_USER}
+    password: ${HARMONIA_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 12
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  thymeleaf:
+    cache: true
+
+harmonia:
+  seed: false
+  master-key: ${HARMONIA_MASTER_KEY}

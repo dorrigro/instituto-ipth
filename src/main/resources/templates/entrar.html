@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="robots" content="noindex,nofollow,noarchive"/>
+    <meta name="referrer" content="no-referrer"/>
+    <title>Entrar · Instituto Harmonia</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body class="gate">
+<main class="gate-card">
+    <section class="gate-story">
+        <span class="mark lg">H</span>
+        <h1>Instituto Harmonia</h1>
+        <p>Espaço clínico para o cuidado ético. Cada acesso é autenticado, registrado e limitado ao seu papel.</p>
+        <blockquote>O sigilo não é um extra. É o chão da prática.</blockquote>
+    </section>
+    <section class="gate-form">
+        <p class="kicker">Acesso interno</p>
+        <h2>Entrar no sistema</h2>
+        <p class="flash bad" th:if="${param.erro}">Credenciais recusadas ou sessão bloqueada.</p>
+        <p class="flash ok" th:if="${param.saida}">Sessão encerrada.</p>
+        <form th:action="@{/entrar}" method="post" autocomplete="off">
+            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <label>Login
+                <input type="text" name="username" required maxlength="64" autocomplete="username" spellcheck="false"/>
+            </label>
+            <label>Senha
+                <input type="password" name="password" required maxlength="80" autocomplete="current-password"/>
+            </label>
+            <button type="submit" class="btn">Continuar</button>
+        </form>
+        <p class="hint">Use apenas esta estação. Não compartilhe senha. Sessão expira em 20 minutos.</p>
+    </section>
+</main>
+</body>
+</html>

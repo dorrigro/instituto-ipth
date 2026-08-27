@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::section})}">
+<body>
+<section>
+    <article class="card form-card">
+        <form th:action="@{/admin/clinica}" method="post" class="grid two">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <label>Nome da instituição
+                <input name="nome" required maxlength="160" th:value="${item.nome}"/>
+            </label>
+            <label>Telefone
+                <input name="fone" maxlength="40" th:value="${item.fone}"/>
+            </label>
+            <label>Cidade
+                <input name="cidade" maxlength="80" th:value="${item.cidade}"/>
+            </label>
+            <label class="wide">Sobre
+                <textarea name="sobre" maxlength="400" rows="3" th:text="${item.sobre}"></textarea>
+            </label>
+            <div class="actions"><button class="btn" type="submit">Salvar</button></div>
+        </form>
+    </article>
+</section>
+</body>
+</html>

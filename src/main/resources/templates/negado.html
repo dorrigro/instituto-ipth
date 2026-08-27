@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::section})}">
+<body>
+<section>
+    <article class="card">
+        <h2>Área restrita ao seu papel</h2>
+        <p>Este módulo não faz parte das suas permissões. O acesso foi recusado e registrado quando aplicável.</p>
+        <a class="btn" th:href="@{/painel}">Voltar ao painel</a>
+    </article>
+</section>
+</body>
+</html>
