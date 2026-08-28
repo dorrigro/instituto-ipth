@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::section})}">
+<body>
+<section>
+    <div class="grid two">
+        <article class="card">
+            <header class="card-h"><h2>Identidade</h2></header>
+            <dl class="meta">
+                <div><dt>Login</dt><dd class="mono" th:text="${conta.login}">login</dd></div>
+                <div><dt>Papel</dt><dd th:text="${conta.papel}">ADMIN</dd></div>
+                <div><dt>Status</dt><dd th:text="${conta.ativo} ? 'Ativa' : 'Desativada'">Ativa</dd></div>
+                <div>
+                    <dt>Último acesso</dt>
+                    <dd th:text="${conta.ultimoAcessoLocal != null} ? ${#temporals.format(conta.ultimoAcessoLocal, 'dd/MM/yyyy HH:mm')} : '—'">—</dd>
+                </div>
+                <div>
+                    <dt>Conta criada</dt>
+                    <dd th:text="${conta.criadoLocal != null} ? ${#temporals.format(conta.criadoLocal, 'dd/MM/yyyy')} : '—'">—</dd>
+                </div>
+            </dl>
+            <p class="hint">O login e o papel só podem ser alterados pela administração.</p>
+        </article>
+        <article class="card form-card">
+            <header class="card-h"><h2>Perfil</h2></header>
+            <form th:action="@{/conta/perfil}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <label>Nome completo
+                    <input name="nome" required maxlength="160" th:value="${conta.nomeCompleto}"/>
+                </label>
+                <label>E-mail
+                    <input type="email" name="email" maxlength="180" th:value="${conta.email}"/>
+                </label>
+                <label>Telefone
+                    <input name="telefone" maxlength="40" th:value="${conta.telefone}" placeholder="(11) 00000-0000"/>
+                </label>
+                <label>Registro profissional (CRP / CFP)
+                    <input name="registro" maxlength="40" th:value="${conta.registroProfissional}"/>
+                </label>
+                <label>Especialidade ou área
+                    <input name="especialidade" maxlength="80" th:value="${conta.especialidade}" placeholder="Ex.: TCC, psicanálise"/>
+                </label>
+                <button class="btn" type="submit">Salvar perfil</button>
+            </form>
+        </article>
+    </div>
+    <article class="card form-card">
+        <header class="card-h"><h2>Senha</h2></header>
+        <form th:action="@{/conta/senha}" method="post" class="grid two" autocomplete="off">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <label>Senha atual
+                <input type="password" name="atual" required maxlength="80" autocomplete="current-password"/>
+            </label>
+            <span></span>
+            <label>Nova senha
+                <input type="password" name="nova" required minlength="12" maxlength="80" autocomplete="new-password"/>
+            </label>
+            <label>Confirmar nova senha
+                <input type="password" name="confirmacao" required minlength="12" maxlength="80" autocomplete="new-password"/>
+            </label>
+            <div class="actions"><button class="btn" type="submit">Alterar senha</button></div>
+        </form>
+        <p class="hint">Mínimo de 12 caracteres, com maiúscula, minúscula, número e símbolo.</p>
+    </article>
+</section>
+</body>
+</html>

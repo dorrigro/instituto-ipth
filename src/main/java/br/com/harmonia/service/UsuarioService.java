@@ -77,6 +77,53 @@ public class UsuarioService {
         auditoria.registrar(sessao.obrigatorio(), "ATUALIZAR", "USUARIO", u.getLogin(), sessao.ip(), papel.name());
     }
 
+    @Transactional
+    public void atualizarPerfil(String nome, String email, String telefone, String registro, String especialidade) {
+        Usuario u = sessao.obrigatorio();
+        u.setNomeCompleto(limparNome(nome));
+        String e = limparEmail(email);
+        if (e != null && repo.existsByEmailIgnoreCaseAndIdNot(e, u.getId())) {
+            throw new NegocioException("E-mail já utilizado por outra conta.");
+        }
+        u.setEmail(e);
+        u.setTelefone(limparOpcional(telefone, 40));
+        u.setRegistroProfissional(limparOpcional(registro, 40));
+        u.setEspecialidade(limparOpcional(especialidade, 80));
+        repo.save(u);
+        auditoria.registrar(u, "CONTA_PERFIL", "USUARIO", u.getLogin(), sessao.ip(), "perfil");
+    }
+
+    @Transactional
+    public void alterarSenha(String atual, String nova, String confirmacao) {
+        Usuario u = sessao.obrigatorio();
+        if (atual == null || !encoder.matches(atual, u.getSenhaHash())) {
+            throw new NegocioException("Senha atual incorreta.");
+        }
+        if (nova == null || !nova.equals(confirmacao)) {
+            throw new NegocioException("A confirmação da nova senha não confere.");
+        }
+        if (encoder.matches(nova, u.getSenhaHash())) {
+            throw new NegocioException("A nova senha precisa ser diferente da atual.");
+        }
+        validarSenha(nova);
+        u.setSenhaHash(encoder.encode(nova));
+        u.setFalhasLogin(0);
+        u.setBloqueadoAte(null);
+        repo.save(u);
+        auditoria.registrar(u, "CONTA_SENHA", "USUARIO", u.getLogin(), sessao.ip(), "senha");
+    }
+
+    static String limparOpcional(String v, int max) {
+        if (v == null || v.isBlank()) {
+            return null;
+        }
+        String s = v.strip().replaceAll("\\s+", " ");
+        if (s.length() > max) {
+            throw new NegocioException("Campo excede o tamanho permitido.");
+        }
+        return s;
+    }
+
     public static void validarSenha(String senha) {
         if (senha == null || !SENHA.matcher(senha).matches()) {
             throw new NegocioException("Senha fraca. Use 12+ caracteres com maiúscula, minúscula, número e símbolo.");

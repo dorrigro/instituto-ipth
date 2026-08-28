@@ -10,6 +10,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Entity
 @Table(name = "usuarios")
@@ -30,6 +32,15 @@ public class Usuario {
 
     @Column(length = 180)
     private String email;
+
+    @Column(length = 40)
+    private String telefone;
+
+    @Column(name = "registro_profissional", length = 40)
+    private String registroProfissional;
+
+    @Column(length = 80)
+    private String especialidade;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 24)
@@ -132,5 +143,37 @@ public class Usuario {
 
     public Instant getCriadoEm() {
         return criadoEm;
+    }
+
+    public String getTelefone() {
+        return telefone;
+    }
+
+    public void setTelefone(String telefone) {
+        this.telefone = telefone;
+    }
+
+    public String getRegistroProfissional() {
+        return registroProfissional;
+    }
+
+    public void setRegistroProfissional(String registroProfissional) {
+        this.registroProfissional = registroProfissional;
+    }
+
+    public String getEspecialidade() {
+        return especialidade;
+    }
+
+    public void setEspecialidade(String especialidade) {
+        this.especialidade = especialidade;
+    }
+
+    public LocalDateTime getUltimoAcessoLocal() {
+        return ultimoAcesso == null ? null : LocalDateTime.ofInstant(ultimoAcesso, ZoneId.of("America/Sao_Paulo"));
+    }
+
+    public LocalDateTime getCriadoLocal() {
+        return criadoEm == null ? null : LocalDateTime.ofInstant(criadoEm, ZoneId.of("America/Sao_Paulo"));
     }
 }

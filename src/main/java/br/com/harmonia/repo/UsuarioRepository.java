@@ -12,4 +12,6 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     List<Usuario> findByPapelAndAtivoTrueOrderByNomeCompletoAsc(Papel papel);
     List<Usuario> findAllByOrderByNomeCompletoAsc();
     boolean existsByLogin(String login);
+
+    boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
 }

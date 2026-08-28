@@ -27,6 +27,7 @@
             <a th:if="${isAdmin}" th:href="@{/admin/usuarios}" th:classappend="${titulo == 'Equipe'} ? ' on'">Equipe</a>
             <a th:if="${isAdmin}" th:href="@{/admin/auditoria}" th:classappend="${titulo == 'Auditoria'} ? ' on'">Auditoria</a>
             <a th:if="${isAdmin}" th:href="@{/admin/clinica}" th:classappend="${titulo == 'Instituição'} ? ' on'">Instituição</a>
+            <a th:href="@{/conta}" th:classappend="${titulo == 'Minha conta'} ? ' on'">Minha conta</a>
         </nav>
         <form class="sair" th:action="@{/sair}" method="post">
             <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
@@ -39,10 +40,10 @@
                 <p class="kicker" th:text="${papel}">ADMIN</p>
                 <h1 th:text="${titulo}">Painel</h1>
             </div>
-            <div class="who" th:if="${eu != null}">
+            <a class="who" th:if="${eu != null}" th:href="@{/conta}">
                 <span th:text="${eu.nomeCompleto}">Nome</span>
                 <small th:text="${eu.login}">login</small>
-            </div>
+            </a>
         </header>
         <div class="flash ok" th:if="${ok}" th:text="${ok}"></div>
         <div class="flash bad" th:if="${erro}" th:text="${erro}"></div>
