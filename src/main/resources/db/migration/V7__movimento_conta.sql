@@ -1,0 +1,3 @@
+ALTER TABLE lancamentos ALTER COLUMN paciente_id DROP NOT NULL;
+ALTER TABLE lancamentos ADD tipo VARCHAR(16) DEFAULT 'ENTRADA' NOT NULL;
+ALTER TABLE lancamentos ADD CONSTRAINT ck_lanc_tipo CHECK (tipo IN ('ENTRADA', 'SAIDA'));

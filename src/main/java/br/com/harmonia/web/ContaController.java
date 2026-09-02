@@ -1,5 +1,6 @@
 package br.com.harmonia.web;
 
+import br.com.harmonia.domain.TemaVisual;
 import br.com.harmonia.security.SessaoAtual;
 import br.com.harmonia.service.UsuarioService;
 import org.springframework.stereotype.Controller;
@@ -38,6 +39,13 @@ public class ContaController {
                          RedirectAttributes ra) {
         usuarios.atualizarPerfil(nome, email, telefone, registro, especialidade);
         ra.addFlashAttribute("ok", "Dados da conta atualizados.");
+        return "redirect:/conta";
+    }
+
+    @PostMapping("/tema")
+    public String tema(@RequestParam TemaVisual tema, RedirectAttributes ra) {
+        usuarios.atualizarTema(tema);
+        ra.addFlashAttribute("ok", "Visual da lateral atualizado.");
         return "redirect:/conta";
     }
 

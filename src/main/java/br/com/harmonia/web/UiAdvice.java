@@ -1,14 +1,5 @@
 package br.com.harmonia.web;
 
-import br.com.harmonia.domain.Clinica;
-import br.com.harmonia.domain.Papel;
-import br.com.harmonia.domain.Usuario;
-import br.com.harmonia.repo.ClinicaRepository;
-import br.com.harmonia.security.SessaoAtual;
-import br.com.harmonia.service.AcessoNegado;
-import br.com.harmonia.service.NegocioException;
-import br.com.harmonia.service.RecursoNaoEncontrado;
-import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.ui.Model;
@@ -17,6 +8,17 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import br.com.harmonia.domain.Clinica;
+import br.com.harmonia.domain.Papel;
+import br.com.harmonia.domain.TemaVisual;
+import br.com.harmonia.domain.Usuario;
+import br.com.harmonia.repo.ClinicaRepository;
+import br.com.harmonia.security.SessaoAtual;
+import br.com.harmonia.service.AcessoNegado;
+import br.com.harmonia.service.NegocioException;
+import br.com.harmonia.service.RecursoNaoEncontrado;
+import jakarta.servlet.http.HttpServletRequest;
 
 @ControllerAdvice
 public class UiAdvice {
@@ -48,13 +50,20 @@ public class UiAdvice {
                 model.addAttribute("isTer", u.getPapel() == Papel.TERAPEUTA);
                 model.addAttribute("podePacientes", u.getPapel() != Papel.FINANCEIRO);
                 model.addAttribute("podeAgenda", true);
+                TemaVisual tema = u.getTema();
+                model.addAttribute("temaRail", tema.getCss());
+                model.addAttribute("logoRail", tema.getLogo());
             } catch (Exception ignored) {
                 // página pública
             }
         }
+        if (!model.containsAttribute("temaRail")) {
+            model.addAttribute("temaRail", TemaVisual.AZUL.getCss());
+            model.addAttribute("logoRail", TemaVisual.AZUL.getLogo());
+        }
         if (!model.containsAttribute("clinica")) {
             Clinica c = new Clinica();
-            c.setNome("Instituto Harmonia");
+            c.setNome("Instituto Centro Terapêutico IPTH");
             model.addAttribute("clinica", c);
         }
     }

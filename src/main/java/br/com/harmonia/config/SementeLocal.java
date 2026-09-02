@@ -1,5 +1,12 @@
 package br.com.harmonia.config;
 
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
 import br.com.harmonia.domain.Clinica;
 import br.com.harmonia.domain.Paciente;
 import br.com.harmonia.domain.Papel;
@@ -9,12 +16,6 @@ import br.com.harmonia.repo.ClinicaRepository;
 import br.com.harmonia.repo.PacienteRepository;
 import br.com.harmonia.repo.UsuarioRepository;
 import br.com.harmonia.security.CofreClinico;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 @Component
 @ConditionalOnProperty(name = "harmonia.seed", havingValue = "true")
@@ -38,22 +39,25 @@ public class SementeLocal implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        criar("admin", "Harmonia#Admin2026!", "Helena Vasconcelos", Papel.ADMIN);
-        criar("financeiro", "Harmonia#Finan2026!", "Marcos Pires", Papel.FINANCEIRO);
-        criar("recepcao", "Harmonia#Recep2026!", "Lívia Andrade", Papel.RECEPCAO);
-        Usuario tera = criar("terapeuta", "Harmonia#Tera2026!", "Dra. Clara Menezes", Papel.TERAPEUTA);
-        if (pacientes.count() == 0) {
+        boolean primeiraInstalacao = usuarios.count() == 0;
+        if (primeiraInstalacao) {
+            criar("admin", "Harmonia#Admin2026!", "Helena Vasconcelos", Papel.ADMIN);
+            criar("financeiro", "Harmonia#Finan2026!", "Marcos Pires", Papel.FINANCEIRO);
+            criar("recepcao", "Harmonia#Recep2026!", "Lívia Andrade", Papel.RECEPCAO);
+            Usuario tera = criar("terapeuta", "Harmonia#Tera2026!", "Dra. Clara Menezes", Papel.TERAPEUTA);
             paciente("Ana Beatriz Lopes", "39053344705", "11987654321", tera);
             paciente("João Pedro Nunes", "15350946056", "11999998888", tera);
+        } else if (usuarios.countByPapel(Papel.ADMIN) == 0) {
+            criar("admin", "Harmonia#Admin2026!", "Helena Vasconcelos", Papel.ADMIN);
         }
-        clinica.findById(1L).orElseGet(() -> {
-            Clinica c = new Clinica();
-            c.setNome("Instituto Harmonia");
+        Clinica c = clinica.findById(1L).orElseGet(Clinica::new);
+        c.setNome("Instituto Centro Terapêutico IPTH");
+        if (c.getCidade() == null) {
             c.setCidade("São Paulo");
             c.setFone("(11) 3000-2000");
             c.setSobre("Cuidado clínico com ética, sigilo e presença.");
-            return clinica.save(c);
-        });
+        }
+        clinica.save(c);
     }
 
     private Usuario criar(String login, String senha, String nome, Papel papel) {

@@ -13,6 +13,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 
@@ -42,8 +43,21 @@ public class Sessao {
     private String tipo = "INDIVIDUAL";
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 32)
     private StatusSessao status = StatusSessao.AGENDADA;
+
+    @Column(name = "remarcada_para")
+    private LocalDate remarcadaPara;
+
+    @Column(name = "valor_centavos", nullable = false)
+    private int valorCentavos;
+
+    @Column(nullable = false)
+    private boolean pago;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 24)
+    private MetodoPagamento metodo;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "criado_por", nullable = false)
@@ -102,6 +116,50 @@ public class Sessao {
 
     public void setStatus(StatusSessao status) {
         this.status = status;
+    }
+
+    public LocalDate getRemarcadaPara() {
+        return remarcadaPara;
+    }
+
+    public void setRemarcadaPara(LocalDate remarcadaPara) {
+        this.remarcadaPara = remarcadaPara;
+    }
+
+    public int getValorCentavos() {
+        return valorCentavos;
+    }
+
+    public void setValorCentavos(int valorCentavos) {
+        this.valorCentavos = valorCentavos;
+    }
+
+    public int getValorReais() {
+        return valorCentavos / 100;
+    }
+
+    public int getValorCentavosParte() {
+        return valorCentavos % 100;
+    }
+
+    public String getValorFormatado() {
+        return String.format("R$ %d,%02d", valorCentavos / 100, valorCentavos % 100);
+    }
+
+    public boolean isPago() {
+        return pago;
+    }
+
+    public void setPago(boolean pago) {
+        this.pago = pago;
+    }
+
+    public MetodoPagamento getMetodo() {
+        return metodo;
+    }
+
+    public void setMetodo(MetodoPagamento metodo) {
+        this.metodo = metodo;
     }
 
     public Usuario getCriadoPor() {

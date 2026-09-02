@@ -2,7 +2,7 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::section})}">
 <body>
 <section>
-    <div class="grid metrics">
+    <div class="grid metrics" th:attr="data-live-caixa=${entraTxt != null} ? '1'">
         <article class="card metric">
             <span>Sessões hoje</span>
             <strong th:text="${qtdHoje}">0</strong>
@@ -12,20 +12,24 @@
             <strong th:text="${presentes}">0</strong>
         </article>
         <article class="card metric" th:if="${meusPacientes != null}">
-            <span>Meus pacientes</span>
+            <span>Pacientes</span>
             <strong th:text="${meusPacientes}">0</strong>
         </article>
         <article class="card metric" th:if="${totalPacientes != null}">
             <span>Pacientes</span>
             <strong th:text="${totalPacientes}">0</strong>
         </article>
-        <article class="card metric" th:if="${pagoTxt != null}">
-            <span>Recebido</span>
-            <strong th:text="${pagoTxt}">R$ 0</strong>
+        <article class="card metric" th:if="${entraTxt != null}">
+            <span>Entrada</span>
+            <strong data-live="entrada" th:text="${entraTxt}">R$ 0</strong>
         </article>
-        <article class="card metric" th:if="${pendenteTxt != null}">
-            <span>A receber</span>
-            <strong th:text="${pendenteTxt}">R$ 0</strong>
+        <article class="card metric" th:if="${saiTxt != null}">
+            <span>Retirada</span>
+            <strong data-live="retirada" th:text="${saiTxt}">R$ 0</strong>
+        </article>
+        <article class="card metric" th:if="${saldoTxt != null}">
+            <span>Valor atual</span>
+            <strong data-live="atual" th:text="${saldoTxt}">R$ 0</strong>
         </article>
     </div>
     <article class="card">
@@ -45,7 +49,7 @@
                 </td>
                 <td th:text="${s.paciente.nomeCompleto}">Nome</td>
                 <td th:text="${s.terapeuta.nomeCompleto}">Terapeuta</td>
-                <td><span class="pill" th:classappend="${#strings.toLowerCase(s.status)}" th:text="${s.status}">AGENDADA</span></td>
+                <td><span class="pill" th:classappend="${#strings.toLowerCase(s.status)}" th:text="${s.status.rotulo}">Agendada</span></td>
             </tr>
             </tbody>
         </table>

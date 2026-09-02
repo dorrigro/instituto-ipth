@@ -1,18 +1,13 @@
 package br.com.harmonia.web;
 
-import br.com.harmonia.domain.MetodoPagamento;
 import br.com.harmonia.domain.Papel;
-import br.com.harmonia.domain.Sessao;
-import br.com.harmonia.domain.StatusLancamento;
-import br.com.harmonia.domain.StatusPaciente;
 import br.com.harmonia.domain.StatusSessao;
 import br.com.harmonia.repo.ClinicaRepository;
-import br.com.harmonia.repo.LancamentoRepository;
 import br.com.harmonia.repo.PacienteRepository;
-import br.com.harmonia.repo.SessaoRepository;
 import br.com.harmonia.repo.UsuarioRepository;
 import br.com.harmonia.security.SessaoAtual;
 import br.com.harmonia.service.AgendaService;
+import br.com.harmonia.service.FinanceiroService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,20 +22,17 @@ public class PainelController {
     private final AgendaService agenda;
     private final PacienteRepository pacientes;
     private final UsuarioRepository usuarios;
-    private final LancamentoRepository lancamentos;
-    private final SessaoRepository sessoes;
     private final ClinicaRepository clinica;
+    private final FinanceiroService financeiro;
 
     public PainelController(SessaoAtual sessao, AgendaService agenda, PacienteRepository pacientes,
-                            UsuarioRepository usuarios, LancamentoRepository lancamentos,
-                            SessaoRepository sessoes, ClinicaRepository clinica) {
+                            UsuarioRepository usuarios, ClinicaRepository clinica, FinanceiroService financeiro) {
         this.sessao = sessao;
         this.agenda = agenda;
         this.pacientes = pacientes;
         this.usuarios = usuarios;
-        this.lancamentos = lancamentos;
-        this.sessoes = sessoes;
         this.clinica = clinica;
+        this.financeiro = financeiro;
     }
 
     @GetMapping("/entrar")
@@ -63,16 +55,16 @@ public class PainelController {
         model.addAttribute("qtdHoje", doDia.size());
         model.addAttribute("presentes", doDia.stream().filter(s -> s.getStatus() == StatusSessao.PRESENTE).count());
         if (eu.getPapel() == Papel.TERAPEUTA) {
-            model.addAttribute("meusPacientes", pacientes.findByTerapeutaIdOrderByNomeCompletoAsc(eu.getId()).size());
+            model.addAttribute("meusPacientes", pacientes.count());
         } else {
             model.addAttribute("totalPacientes", pacientes.count());
             model.addAttribute("totalUsuarios", usuarios.count());
         }
         if (eu.getPapel() == Papel.FINANCEIRO || eu.getPapel() == Papel.ADMIN) {
-            model.addAttribute("pago", lancamentos.somaPorStatus(StatusLancamento.PAGO));
-            model.addAttribute("pendente", lancamentos.somaPorStatus(StatusLancamento.PENDENTE));
-            model.addAttribute("pagoTxt", dinheiro(lancamentos.somaPorStatus(StatusLancamento.PAGO)));
-            model.addAttribute("pendenteTxt", dinheiro(lancamentos.somaPorStatus(StatusLancamento.PENDENTE)));
+            agenda.refletirPagamentosNoCaixa();
+            model.addAttribute("entraTxt", dinheiro(financeiro.totalEntraCentavos(null)));
+            model.addAttribute("saiTxt", dinheiro(financeiro.totalSaiCentavos(null)));
+            model.addAttribute("saldoTxt", dinheiro(financeiro.saldoCentavos(null)));
         }
         model.addAttribute("titulo", "Painel");
         clinica.findById(1L).ifPresent(c -> model.addAttribute("clinica", c));

@@ -4,6 +4,5 @@ public enum MetodoPagamento {
     PIX,
     DINHEIRO,
     CARTAO,
-    TRANSFERENCIA,
-    CONVENIO
+    TRANSFERENCIA
 }

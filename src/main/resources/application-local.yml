@@ -7,7 +7,7 @@ server:
 
 spring:
   datasource:
-    url: jdbc:h2:file:./data/harmonia;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_ON_EXIT=FALSE
+    url: jdbc:h2:file:${user.dir}/data/harmonia;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_ON_EXIT=FALSE;WRITE_DELAY=0
     username: sa
     password: ${HARMONIA_LOCAL_DB_PASSWORD:local-only-not-for-production}
     hikari:
@@ -17,8 +17,16 @@ spring:
       ddl-auto: validate
   thymeleaf:
     cache: false
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 8MB
 
 harmonia:
   seed: true
   # Chave somente local. Produção exige HARMONIA_MASTER_KEY no ambiente.
   master-key: ${HARMONIA_MASTER_KEY:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+  openfinance:
+    enabled: true
+    provider: ${HARMONIA_OPENFINANCE_PROVIDER:sandbox}
+    poll-ms: 15000

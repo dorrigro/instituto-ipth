@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::section})}">
+<body>
+<section class="ficha-pagina">
+    <p class="ficha-voltar">
+        <a class="btn ghost sm" th:href="@{/pacientes/{id}(id=${paciente.id})}">← Voltar ao paciente</a>
+    </p>
+    <article class="card ficha-bloco">
+        <header class="ficha-cabeca">
+            <div>
+                <p class="kicker">Prontuário clínico</p>
+                <h2 th:text="${paciente.nomeCompleto}">Paciente</h2>
+            </div>
+            <p class="hint" th:if="${consulta}">Consulta do registro. Não é possível alterar o texto nem acrescentar documentos.</p>
+            <p class="hint" th:unless="${consulta}">Texto formatado, imagens no corpo da nota e anexos em PDF, TXT ou Word.</p>
+            <p class="hint" th:if="${alteradoEm != null}">
+                Última alteração:
+                <strong th:text="${#temporals.format(alteradoEm, 'dd/MM/yyyy HH:mm')}">data</strong>
+            </p>
+        </header>
+        <div th:if="${consulta}" class="ficha-consulta">
+            <p>
+                <strong th:text="${tipo != null} ? ${tipo.rotulo} : 'Ficha'">Tipo</strong>
+                <span th:if="${dataEvento != null}" th:text="' · ' + ${#temporals.format(dataEvento, 'dd/MM/yyyy')}">data</span>
+            </p>
+            <div class="editor-area leitura" th:utext="${notaHtml}"></div>
+            <p class="muted" th:if="${notaHtml == null or #strings.isEmpty(notaHtml)}">Sem texto neste registro.</p>
+        </div>
+        <form th:unless="${consulta}" th:action="@{/pacientes/{id}/fichas/nota(id=${paciente.id})}" method="post" data-ficha-editor>
+            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <input type="hidden" name="html"/>
+            <input type="hidden" name="registroId" th:if="${registroId != null}" th:value="${registroId}"/>
+            <div class="ficha-meta">
+                <fieldset class="ficha-tipo">
+                    <legend>Tipo</legend>
+                    <label><input type="radio" name="tipo" value="TERAPIA" required
+                                  th:checked="${tipo == null or tipo.name() == 'TERAPIA'}"/> Terapia</label>
+                    <label><input type="radio" name="tipo" value="CONSTELACAO"
+                                  th:checked="${tipo != null and tipo.name() == 'CONSTELACAO'}"/> Constelação</label>
+                </fieldset>
+                <label>Data
+                    <input type="date" name="data" required th:value="${dataEvento != null} ? ${dataEvento} : ${hoje}"/>
+                </label>
+            </div>
+            <div class="editor-shell">
+                <div class="editor-barra" role="toolbar" aria-label="Formatação">
+                    <div class="ed-g">
+                        <button type="button" data-cmd="undo" title="Desfazer">↺</button>
+                        <button type="button" data-cmd="redo" title="Refazer">↻</button>
+                    </div>
+                    <div class="ed-g">
+                        <button type="button" data-cmd="bold" title="Negrito"><b>N</b></button>
+                        <button type="button" data-cmd="italic" title="Itálico"><i>I</i></button>
+                        <button type="button" data-cmd="underline" title="Sublinhado"><u>S</u></button>
+                        <button type="button" data-cmd="strikeThrough" title="Tachado"><s>T</s></button>
+                    </div>
+                    <div class="ed-g">
+                        <button type="button" data-cmd="subscript" title="Subscrito">x₂</button>
+                        <button type="button" data-cmd="superscript" title="Sobrescrito">x²</button>
+                    </div>
+                    <div class="ed-g">
+                        <select data-font-size title="Tamanho">
+                            <option value="">Tamanho</option>
+                            <option value="2">Pequeno</option>
+                            <option value="3">Normal</option>
+                            <option value="5">Grande</option>
+                            <option value="7">Título</option>
+                        </select>
+                        <label class="ed-cor" title="Cor do texto">A
+                            <input type="color" data-fore value="#2f4f42"/>
+                        </label>
+                        <label class="ed-cor marca" title="Realce">A
+                            <input type="color" data-back value="#f4e7c8"/>
+                        </label>
+                    </div>
+                    <div class="ed-g">
+                        <button type="button" data-cmd="insertUnorderedList" title="Lista">•</button>
+                        <button type="button" data-cmd="insertOrderedList" title="Lista numerada">1.</button>
+                        <button type="button" data-cmd="indent" title="Aumentar recuo">»</button>
+                        <button type="button" data-cmd="outdent" title="Diminuir recuo">«</button>
+                    </div>
+                    <div class="ed-g">
+                        <button type="button" data-cmd="justifyLeft" title="Esquerda">☰</button>
+                        <button type="button" data-cmd="justifyCenter" title="Centro">≡</button>
+                        <button type="button" data-cmd="justifyRight" title="Direita">☰</button>
+                    </div>
+                    <div class="ed-g">
+                        <button type="button" data-cmd="formatBlock" data-val="h2" title="Título">Tít</button>
+                        <button type="button" data-cmd="formatBlock" data-val="blockquote" title="Citação">“ ”</button>
+                        <button type="button" data-cmd="insertHorizontalRule" title="Linha">―</button>
+                    </div>
+                    <div class="ed-g">
+                        <button type="button" data-editor-link title="Inserir link">Link</button>
+                        <button type="button" data-editor-img title="Inserir imagem">Imagem</button>
+                        <button type="button" data-cmd="removeFormat" title="Limpar formatação">Limpar</button>
+                    </div>
+                </div>
+                <div class="editor-area" contenteditable="true" data-placeholder="Escreva a evolução clínica, hipóteses e combinados…"
+                     th:utext="${notaHtml}"></div>
+            </div>
+            <input type="file" accept="image/jpeg,image/png,image/webp" hidden data-editor-file
+                   th:attr="data-upload=@{/pacientes/{id}/fichas/imagens(id=${paciente.id})}"/>
+            <div class="form-foot">
+                <p class="muted">Imagens entram no texto. PDF e Word ficam em Arquivos, abaixo.</p>
+                <button class="btn" type="submit">Salvar</button>
+            </div>
+        </form>
+    </article>
+    <article class="card ficha-bloco">
+        <header class="ficha-cabeca">
+            <div>
+                <h2>Arquivos</h2>
+                <p class="hint" th:if="${consulta}">Somente consulta. Clique no cartão para abrir o arquivo já anexado.</p>
+                <p class="hint" th:unless="${consulta}">PDF, TXT, DOC e DOCX · até 8 MB. Clique no cartão para abrir.</p>
+            </div>
+        </header>
+        <form th:unless="${consulta}" th:action="@{/pacientes/{id}/fichas/arquivos(id=${paciente.id})}" method="post" enctype="multipart/form-data"
+              class="anexo-drop" data-anexo-drop>
+            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <input id="ficha-arquivo" type="file" name="arquivo"
+                   accept=".pdf,.txt,.doc,.docx,application/pdf,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
+            <label for="ficha-arquivo">
+                <strong>Solte o arquivo aqui</strong>
+                <span data-anexo-nome>ou clique para escolher PDF, TXT, DOC ou DOCX</span>
+            </label>
+            <button class="btn" type="submit">Anexar</button>
+        </form>
+        <div class="anexo-lista" th:if="${!anexos.isEmpty()}">
+            <article class="anexo-card" th:each="a : ${anexos}" th:classappend="${a.pdf} ? ' pdf' : (${a.txt} ? ' txt' : ' doc')">
+                <a class="anexo-abrir" th:href="@{/pacientes/{id}/fichas/arquivos/{aid}(id=${paciente.id}, aid=${a.id})}"
+                   target="_blank" rel="noopener" th:title="${a.nome}">
+                    <div class="anexo-preview">
+                        <iframe th:if="${a.pdf}" th:src="@{/pacientes/{id}/fichas/arquivos/{aid}(id=${paciente.id}, aid=${a.id})}"
+                                title="Prévia PDF"></iframe>
+                        <pre th:if="${a.txt}" th:text="${a.preview}">prévia</pre>
+                        <div class="anexo-ico" th:if="${a.doc}" aria-hidden="true">W</div>
+                    </div>
+                    <footer>
+                        <span class="anexo-ext" th:text="${a.ext}">pdf</span>
+                        <strong th:text="${a.nome}">arquivo.pdf</strong>
+                        <small>
+                            <span th:text="${a.tamanho}">10 KB</span>
+                            <span th:if="${a.quando != null}" th:text="${#temporals.format(a.quando, 'dd/MM/yyyy HH:mm')}">data</span>
+                        </small>
+                    </footer>
+                </a>
+                <form th:unless="${consulta}" th:action="@{/pacientes/{id}/fichas/arquivos/{aid}/excluir(id=${paciente.id}, aid=${a.id})}" method="post">
+                    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button class="anexo-x" type="submit" title="Remover" data-confirm="Remover este arquivo?">×</button>
+                </form>
+            </article>
+        </div>
+        <p class="empty" th:if="${anexos.isEmpty()}">Nenhum arquivo anexado ainda.</p>
+    </article>
+    <article class="card" th:if="${!consulta and !fichas.isEmpty()}">
+        <header class="card-h"><h2>Sessões</h2></header>
+        <table class="tbl">
+            <thead>
+            <tr><th>Data</th><th>Terapeuta</th><th>Situação</th><th>Sessão</th><th>Constelação</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="f : ${fichas}">
+                <td th:text="${#temporals.format(f.quando, 'dd/MM/yyyy HH:mm')}">data</td>
+                <td th:text="${f.terapeuta}">—</td>
+                <td th:text="${f.status}">—</td>
+                <td th:text="${f.temSessao} ? 'Preenchida' : 'Pendente'">Pendente</td>
+                <td th:text="${f.temConstelacao} ? 'Preenchida' : 'Pendente'">Pendente</td>
+                <td><a class="btn ghost sm" th:href="@{/prontuario/{id}(id=${f.id}, consulta=1)}">Abrir</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </article>
+</section>
+</body>
+</html>

@@ -2,23 +2,166 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::section})}">
 <body>
 <section>
-    <div class="grid metrics">
+    <p class="hint">Entrada, Retirada e Valor atual vêm do Open Finance: o sistema puxa o histórico dos últimos 12 meses (antes da conexão) e segue atualizando. Sem conexão, os totais seguem os pagamentos da agenda.</p>
+    <div class="grid metrics" data-live-caixa th:attr="data-conta-id=${contaId}">
         <article class="card metric">
-            <span>Recebido</span>
-            <strong th:text="${pagoTxt}">0</strong>
+            <span>Entrada</span>
+            <strong data-live="entrada" th:text="${entraTxt}">R$ 0</strong>
         </article>
         <article class="card metric">
-            <span>Pendente</span>
-            <strong th:text="${pendenteTxt}">0</strong>
+            <span>Retirada</span>
+            <strong data-live="retirada" th:text="${saiTxt}">R$ 0</strong>
+        </article>
+        <article class="card metric">
+            <span>Valor atual</span>
+            <strong data-live="atual" th:text="${saldoTxt}">R$ 0</strong>
+        </article>
+        <article class="card metric">
+            <span>A receber</span>
+            <strong th:text="${pendenteTxt}">R$ 0</strong>
         </article>
     </div>
+    <div class="contas-grid">
+        <a class="conta-card" th:href="@{/financeiro}" th:classappend="${contaId == null} ? ' on'">
+            <strong>Todas as contas</strong>
+            <small>Visão consolidada</small>
+            <span>Valor atual <em data-live="atual" th:text="${saldoTxt}">R$ 0</em></span>
+        </a>
+        <a class="conta-card" th:each="r : ${resumos}" th:href="@{/financeiro(contaId=${r.conta.id})}"
+           th:classappend="${contaId != null and contaId == r.conta.id} ? ' on'"
+           th:attr="data-conta-card=${r.conta.id}">
+            <div class="conta-head">
+                <img th:if="${r.conta.logoBanco}" class="banco-logo" th:src="${r.conta.logoBanco}"
+                     th:alt="${r.conta.banco}" width="28" height="28"/>
+                <strong th:text="${r.conta.nome}">Conta</strong>
+            </div>
+            <small th:text="${r.conta.resumo}">banco</small>
+            <span>Entrada <em data-live-conta="entrada" th:text="${r.entraTxt}">R$ 0</em></span>
+            <span>Retirada <em data-live-conta="retirada" th:text="${r.saiTxt}">R$ 0</em></span>
+            <span>Atual <em data-live-conta="atual" th:text="${r.saldoTxt}">R$ 0</em></span>
+            <span class="pill" th:classappend="${r.conta.ativo} ? ' ativo' : ' inativo'" th:text="${r.conta.ativo} ? 'Ativa' : 'Inativa'">Ativa</span>
+            <span class="pill ativo" th:if="${r.conta.openFinance}">Open Finance</span>
+        </a>
+    </div>
+    <div class="grid two">
+        <article class="card form-card" th:if="${podeNovaConta}">
+            <header class="card-h"><h2>Vincular conta bancária</h2></header>
+            <form th:action="@{/financeiro/contas}" method="post" class="grid two">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <label>Nome da conta
+                    <input name="nome" required maxlength="80" placeholder="Ex.: PJ Itaú"/>
+                </label>
+                <label>Banco
+                    <input name="banco" maxlength="80" placeholder="Nome do banco"/>
+                </label>
+                <label>Agência
+                    <input name="agencia" maxlength="20"/>
+                </label>
+                <label>Número
+                    <input name="numero" maxlength="24"/>
+                </label>
+                <label class="wide">Chave Pix
+                    <input name="pix" maxlength="120"/>
+                </label>
+                <div class="actions"><button class="btn" type="submit">Vincular conta</button></div>
+            </form>
+        </article>
+        <article class="card" th:if="${!resumos.isEmpty()}">
+            <header class="card-h"><h2>Separação</h2></header>
+            <table class="tbl">
+                <thead>
+                <tr><th>Conta</th><th>Entrada</th><th>Retirada</th><th>Valor atual</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${resumos}" th:attr="data-conta-card=${r.conta.id}">
+                    <td>
+                        <span class="conta-banco">
+                            <img th:if="${r.conta.logoBanco}" class="banco-logo" th:src="${r.conta.logoBanco}"
+                                 th:alt="${r.conta.banco}" width="28" height="28"/>
+                            <span th:text="${r.conta.resumo}">Conta</span>
+                        </span>
+                    </td>
+                    <td class="mono" data-live-conta="entrada" th:text="${r.entraTxt}">R$</td>
+                    <td class="mono" data-live-conta="retirada" th:text="${r.saiTxt}">R$</td>
+                    <td class="mono" data-live-conta="atual" th:text="${r.saldoTxt}">R$</td>
+                    <td>
+                        <div class="row-actions">
+                        <form th:if="${openFinance and !r.conta.openFinance and !openFinanceWidget}" th:action="@{/financeiro/contas/{id}/open-finance(id=${r.conta.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button class="linkish" type="submit">Conectar Open Finance</button>
+                        </form>
+                        <button th:if="${openFinance and !r.conta.openFinance and openFinanceWidget}" class="linkish" type="button"
+                                th:attr="data-of-connect=${r.conta.id}">Conectar Open Finance</button>
+                        <form th:if="${r.conta.openFinance}" th:action="@{/financeiro/contas/{id}/open-finance/sync(id=${r.conta.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button class="linkish" type="submit">Atualizar banco</button>
+                        </form>
+                        <form th:if="${r.conta.openFinance}" th:action="@{/financeiro/contas/{id}/open-finance/desconectar(id=${r.conta.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button class="linkish" type="submit">Desconectar</button>
+                        </form>
+                        <form th:action="@{/financeiro/contas/{id}/ativo(id=${r.conta.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <input type="hidden" name="ativo" th:value="${!r.conta.ativo}"/>
+                            <button class="linkish" type="submit" th:text="${r.conta.ativo} ? 'Desativar' : 'Ativar'">Desativar</button>
+                        </form>
+                        <form th:action="@{/financeiro/contas/{id}/excluir(id=${r.conta.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button class="btn ghost sm risco" type="submit" data-confirm="Excluir esta conta e os movimentos nela?">Excluir conta</button>
+                        </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </article>
+    </div>
+    <article class="card form-card" th:if="${!contasExtrato.isEmpty()}">
+        <header class="card-h"><h2>Extrato bancário</h2></header>
+        <p class="hint">Imprima ou baixe o movimento por período. O número da conta sai só com os três últimos dígitos, junto da agência e da imagem do banco.</p>
+        <form class="grid two" method="get">
+            <label>Conta
+                <select name="contaId" required>
+                    <option value="">Selecione</option>
+                    <option th:each="c : ${contasExtrato}" th:value="${c.id}" th:text="${c.resumo}"
+                            th:selected="${contaId != null and contaId == c.id}"></option>
+                </select>
+            </label>
+            <span></span>
+            <label>De
+                <input type="date" name="de" required th:value="${extratoDe}"/>
+            </label>
+            <label>Até
+                <input type="date" name="ate" required th:value="${extratoAte}"/>
+            </label>
+            <div class="form-foot wide">
+                <button class="btn" type="submit" th:formaction="@{/financeiro/extrato}" formtarget="_blank">Imprimir</button>
+                <div class="row-actions">
+                    <button class="btn ghost" type="submit" th:formaction="@{/financeiro/extrato.csv}">Baixar CSV</button>
+                    <button class="btn ghost" type="submit" th:formaction="@{/financeiro/extrato.xlsx}">Baixar Excel</button>
+                </div>
+            </div>
+        </form>
+    </article>
     <article class="card form-card">
         <h2>Novo lançamento</h2>
         <form th:action="@{/financeiro}" method="post" class="grid two">
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-            <label>Paciente
-                <select name="pacienteId" required>
-                    <option value="">Selecione</option>
+            <label>Conta bancária
+                <select name="contaId" required>
+                    <option value="">Selecione a conta</option>
+                    <option th:each="c : ${contasAtivas}" th:value="${c.id}" th:text="${c.resumo}"
+                            th:selected="${contaId != null and contaId == c.id}"></option>
+                </select>
+            </label>
+            <label>Movimento
+                <select name="tipo">
+                    <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.rotulo}"></option>
+                </select>
+            </label>
+            <label>Paciente (entradas)
+                <select name="pacienteId">
+                    <option value="">Sem paciente (retirada)</option>
                     <option th:each="p : ${pacientes}" th:value="${p.id}" th:text="${p.nomeCompleto}"></option>
                 </select>
             </label>
@@ -36,34 +179,41 @@
                     <option th:each="m : ${metodos}" th:value="${m}" th:text="${m}"></option>
                 </select>
             </label>
-            <div class="actions"><button class="btn" type="submit">Lançar</button></div>
+            <div class="actions"><button class="btn" type="submit">Lançar nesta conta</button></div>
         </form>
     </article>
     <article class="card">
+        <header class="card-h"><h2 th:text="${contaId == null} ? 'Lançamentos de todas as contas' : 'Lançamentos desta conta'">Lançamentos</h2></header>
         <table class="tbl">
             <thead>
-            <tr><th>Quando</th><th>Paciente</th><th>Valor</th><th>Método</th><th>Status</th><th></th></tr>
+            <tr><th>Quando</th><th>Conta</th><th>Movimento</th><th>Origem</th><th>Paciente</th><th>Valor</th><th>Método</th><th>Status</th><th></th></tr>
             </thead>
             <tbody>
             <tr th:each="l : ${itens}">
                 <td th:text="${#temporals.format(l.criadoLocal, 'dd/MM HH:mm')}">data</td>
-                <td th:text="${l.paciente.nomeCompleto}">Nome</td>
+                <td th:text="${l.conta.nome}">Conta</td>
+                <td><span class="pill" th:classappend="${#strings.toLowerCase(l.tipo)}" th:text="${l.tipo.rotulo}">Entrada</span></td>
+                <td th:text="${l.origem != null} ? ${l.origem.rotulo} : 'Clínica'">Clínica</td>
+                <td th:text="${l.paciente != null} ? ${l.paciente.nomeCompleto} : '—'">Nome</td>
                 <td class="mono" th:text="${l.valorFormatado}">R$</td>
                 <td th:text="${l.metodo}">PIX</td>
                 <td><span class="pill" th:classappend="${#strings.toLowerCase(l.status)}" th:text="${l.status}">PENDENTE</span></td>
                 <td class="row-actions">
                     <form th:if="${l.status.name() == 'PENDENTE'}" th:action="@{/financeiro/{id}/pagar(id=${l.id})}" method="post">
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="hidden" name="contaId" th:value="${contaId}"/>
                         <button class="linkish" type="submit">Baixar</button>
                     </form>
                     <form th:if="${l.status.name() == 'PENDENTE'}" th:action="@{/financeiro/{id}/cancelar(id=${l.id})}" method="post">
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="hidden" name="contaId" th:value="${contaId}"/>
                         <button class="linkish" type="submit" data-confirm="Cancelar lançamento?">Cancelar</button>
                     </form>
                 </td>
             </tr>
             </tbody>
         </table>
+        <p class="empty" th:if="${itens.isEmpty()}">Nenhum lançamento nesta visão.</p>
     </article>
 </section>
 </body>

@@ -39,6 +39,11 @@ public class RateLimitFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
+        String path = request.getRequestURI();
+        if ("/financeiro/totais".equals(path)) {
+            chain.doFilter(request, response);
+            return;
+        }
         String ip = LoginHandlers.ip(request);
         long agora = System.currentTimeMillis();
         if (!cabe(ip + "|g", agora, reqMax, reqJanela)) {

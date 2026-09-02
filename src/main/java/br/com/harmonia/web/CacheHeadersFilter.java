@@ -20,7 +20,7 @@ public class CacheHeadersFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         String path = request.getRequestURI();
-        if (path.startsWith("/css/") || path.startsWith("/js/")) {
+        if (path.startsWith("/css/") || path.startsWith("/js/") || path.startsWith("/img/")) {
             response.setHeader(HttpHeaders.CACHE_CONTROL, CacheControl.maxAge(7, TimeUnit.DAYS).cachePublic().getHeaderValue());
         } else {
             response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store, no-cache, must-revalidate, private");

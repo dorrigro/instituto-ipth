@@ -60,6 +60,24 @@ public class AdminController {
         return "redirect:/admin/usuarios";
     }
 
+    @PostMapping("/usuarios/{id}/excluir")
+    public String excluir(@PathVariable Long id, RedirectAttributes ra) {
+        usuarios.excluir(id);
+        ra.addFlashAttribute("ok", "Membro excluído da equipe.");
+        return "redirect:/admin/usuarios";
+    }
+
+    @PostMapping("/usuarios/{id}/senha")
+    public String senha(@PathVariable Long id,
+                        @RequestParam String atual,
+                        @RequestParam String nova,
+                        @RequestParam String confirmacao,
+                        RedirectAttributes ra) {
+        usuarios.redefinirSenha(id, atual, nova, confirmacao);
+        ra.addFlashAttribute("ok", "Senha redefinida.");
+        return "redirect:/admin/usuarios";
+    }
+
     @GetMapping("/auditoria")
     public String logs(Model model) {
         model.addAttribute("itens", auditoria.recentes());

@@ -1,28 +1,25 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(content)">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(content)" th:class="${temaRail}">
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="robots" content="noindex,nofollow,noarchive"/>
     <meta name="referrer" content="no-referrer"/>
-    <title th:text="${titulo != null} ? ${titulo} + ' · Harmonia' : 'Instituto Harmonia'">Instituto Harmonia</title>
-    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+    <title th:text="${titulo != null} ? ${titulo} + ' · IPTH' : 'Instituto Centro Terapêutico IPTH'">Instituto Centro Terapêutico IPTH</title>
+    <link rel="stylesheet" th:href="@{/css/app.css(v=15)}"/>
 </head>
-<body>
-<div class="shell">
-    <aside class="rail">
+<body th:class="${temaRail}">
+<div class="shell" th:classappend="${temaRail}">
+    <aside class="rail" th:classappend="${temaRail}">
         <div class="brand">
-            <span class="mark">H</span>
-            <div>
-                <strong th:text="${clinica.nome}">Instituto Harmonia</strong>
-                <small>Clínica protegida</small>
-            </div>
+            <a class="brand-logo" th:href="@{/painel}">
+                <img th:src="@{${logoRail}(v=4)}" alt="IPTH Centro Psicoterapêutico Integrado"/>
+            </a>
         </div>
         <nav>
             <a th:href="@{/painel}" th:classappend="${titulo == 'Painel'} ? ' on'">Painel</a>
-            <a th:if="${podePacientes}" th:href="@{/pacientes}" th:classappend="${titulo == 'Pacientes' or titulo == 'Novo paciente' or titulo == 'Paciente'} ? ' on'">Pacientes</a>
+            <a th:if="${podePacientes}" th:href="@{/pacientes}" th:classappend="${titulo == 'Pacientes' or titulo == 'Novo paciente' or titulo == 'Paciente' or titulo == 'Fichas' or titulo == 'Fichas da sessão'} ? ' on'">Pacientes</a>
             <a th:href="@{/agenda}" th:classappend="${titulo == 'Agenda'} ? ' on'">Agenda</a>
-            <a th:if="${isTer}" th:href="@{/agenda}" th:classappend="${titulo == 'Prontuário'} ? ' on'">Prontuário</a>
             <a th:if="${isFin}" th:href="@{/financeiro}" th:classappend="${titulo == 'Financeiro'} ? ' on'">Financeiro</a>
             <a th:if="${isAdmin}" th:href="@{/admin/usuarios}" th:classappend="${titulo == 'Equipe'} ? ' on'">Equipe</a>
             <a th:if="${isAdmin}" th:href="@{/admin/auditoria}" th:classappend="${titulo == 'Auditoria'} ? ' on'">Auditoria</a>
@@ -33,6 +30,7 @@
             <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
             <button type="submit">Encerrar sessão</button>
         </form>
+        <p class="marca-rno" aria-hidden="true">RNO</p>
     </aside>
     <main class="stage">
         <header class="top">
@@ -52,6 +50,6 @@
         </div>
     </main>
 </div>
-<script th:src="@{/js/app.js}"></script>
+    <script th:src="@{/js/app.js(v=7)}"></script>
 </body>
 </html>

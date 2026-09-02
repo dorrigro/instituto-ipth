@@ -10,7 +10,7 @@
     <article class="card">
         <table class="tbl" th:if="${!itens.isEmpty()}">
             <thead>
-            <tr><th>Nome</th><th>CPF</th><th>Terapeuta</th><th>Status</th></tr>
+            <tr><th>Nome</th><th>CPF</th><th>Terapeuta de referência</th><th>Status</th><th></th></tr>
             </thead>
             <tbody>
             <tr th:each="p : ${itens}">
@@ -18,10 +18,17 @@
                 <td class="mono" th:text="${p.cpf}">***</td>
                 <td th:text="${p.terapeuta}">—</td>
                 <td><span class="pill" th:classappend="${#strings.toLowerCase(p.status)}" th:text="${p.status}">ATIVO</span></td>
+                <td>
+                    <a th:if="${isTer}" class="btn ghost sm" th:href="@{/pacientes/{id}(id=${p.id})}">Ficha Médica</a>
+                    <form th:if="${podeEditar}" class="mini" th:action="@{/pacientes/{id}/excluir(id=${p.id})}" method="post">
+                        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button class="btn ghost sm risco" type="submit" data-confirm="Excluir este paciente e o histórico de sessões?">Excluir</button>
+                    </form>
+                </td>
             </tr>
             </tbody>
         </table>
-        <p class="empty" th:if="${itens.isEmpty()}">Nenhum paciente visível para o seu perfil.</p>
+        <p class="empty" th:if="${itens.isEmpty()}">Nenhum paciente cadastrado.</p>
     </article>
 </section>
 </body>

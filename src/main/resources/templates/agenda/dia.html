@@ -43,33 +43,80 @@
         <header class="card-h"><h2>Sessões</h2></header>
         <table class="tbl" th:if="${!sessoes.isEmpty()}">
             <thead>
-            <tr><th>Horário</th><th>Paciente</th><th>Terapeuta</th><th>Status</th><th></th></tr>
+            <tr>
+                <th>Horário</th>
+                <th>Paciente</th>
+                <th>Terapeuta</th>
+                <th>Situação</th>
+                <th th:if="${isFin}">Valor</th>
+                <th></th>
+            </tr>
             </thead>
             <tbody>
             <tr th:each="s : ${sessoes}">
                 <td>
                     <span th:text="${#temporals.format(s.inicioLocal, 'HH:mm')}">09:00</span>
+                    <small class="muted" th:if="${s.status.name() == 'REMARCADA' and s.remarcadaPara != null}"
+                           th:text="' → ' + ${#temporals.format(s.remarcadaPara, 'dd/MM/yyyy')}"></small>
                 </td>
                 <td th:text="${s.paciente.nomeCompleto}">Nome</td>
                 <td th:text="${s.terapeuta.nomeCompleto}">Terapeuta</td>
-                <td><span class="pill" th:classappend="${#strings.toLowerCase(s.status)}" th:text="${s.status}">AGENDADA</span></td>
+                <td>
+                    <span class="pill" th:classappend="${#strings.toLowerCase(s.status)}" th:text="${s.status.rotulo}">Agendada</span>
+                    <span th:if="${isFin}" class="pill" th:classappend="${s.pago} ? ' pago' : ' pendente'" th:text="${s.pago} ? 'Pago' : 'Não pago'">Não pago</span>
+                </td>
+                <td th:if="${isFin}" class="mono" th:text="${s.valorFormatado}">R$ 0,00</td>
                 <td class="row-actions">
-                    <form th:if="${isRec}" th:action="@{/agenda/{id}/status(id=${s.id})}" method="post">
+                    <form th:if="${isRec and !isFin}" class="recepcao-form" th:action="@{/agenda/{id}/situacao(id=${s.id})}" method="post">
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                        <input type="hidden" name="status" value="PRESENTE"/>
-                        <button class="linkish" type="submit">Check-in</button>
+                        <input type="hidden" name="data" th:value="${dia}"/>
+                        <label>Situação
+                            <select name="status">
+                                <option th:each="st : ${statusRecepcao}" th:value="${st}" th:text="${st.rotulo}"
+                                        th:selected="${s.status == st}"></option>
+                            </select>
+                        </label>
+                        <label>Remarcar para
+                            <input type="date" name="remarcadaPara" th:value="${s.remarcadaPara}"/>
+                        </label>
+                        <button class="btn sm" type="submit">Salvar</button>
                     </form>
-                    <form th:if="${isRec}" th:action="@{/agenda/{id}/status(id=${s.id})}" method="post">
+                    <form th:if="${isFin}" class="recepcao-form" th:action="@{/agenda/{id}/recepcao(id=${s.id})}" method="post">
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                        <input type="hidden" name="status" value="FALTA"/>
-                        <button class="linkish" type="submit" data-confirm="Registrar falta?">Falta</button>
+                        <input type="hidden" name="data" th:value="${dia}"/>
+                        <label>Situação
+                            <select name="status">
+                                <option th:each="st : ${statusRecepcao}" th:value="${st}" th:text="${st.rotulo}"
+                                        th:selected="${s.status == st}"></option>
+                            </select>
+                        </label>
+                        <label>Remarcar para
+                            <input type="date" name="remarcadaPara" th:value="${s.remarcadaPara}"/>
+                        </label>
+                        <label>Reais
+                            <input type="number" name="reais" min="0" max="99999" th:value="${s.valorReais}" required/>
+                        </label>
+                        <label>Centavos
+                            <input type="number" name="centavos" min="0" max="99" th:value="${s.valorCentavosParte}" required/>
+                        </label>
+                        <label>Método
+                            <select name="metodo">
+                                <option th:each="m : ${metodos}" th:value="${m}" th:text="${m}"
+                                        th:selected="${s.metodo == m}"></option>
+                            </select>
+                        </label>
+                        <label>Conta bancária
+                            <select name="contaId">
+                                <option th:each="c : ${contas}" th:value="${c.id}" th:text="${c.nome}"></option>
+                            </select>
+                        </label>
+                        <label class="check">
+                            <input type="checkbox" name="pago" value="true" th:checked="${s.pago}"/>
+                            Pago
+                        </label>
+                        <button class="btn sm" type="submit">Salvar</button>
                     </form>
-                    <form th:if="${isRec}" th:action="@{/agenda/{id}/status(id=${s.id})}" method="post">
-                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                        <input type="hidden" name="status" value="CANCELADA"/>
-                        <button class="linkish" type="submit" data-confirm="Cancelar sessão?">Cancelar</button>
-                    </form>
-                    <a th:if="${isTer}" class="btn ghost sm" th:href="@{/prontuario/{id}(id=${s.id})}">Nota clínica</a>
+                    <a th:if="${isTer}" class="btn ghost sm" th:href="@{/prontuario/{id}(id=${s.id})}">Fichas</a>
                 </td>
             </tr>
             </tbody>

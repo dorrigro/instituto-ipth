@@ -3,49 +3,143 @@
 <body>
 <section>
     <article class="card form-card">
-        <form th:action="@{/pacientes}" method="post" th:if="${podeEditar or item == null}">
+        <form id="paciente-salvar" th:action="@{/pacientes}" method="post" th:if="${podeEditar or item == null}"
+              th:attr="data-paciente-novo=${item == null}">
             <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
             <input type="hidden" name="id" th:if="${item != null}" th:value="${item.id}"/>
+            <p class="hint" th:if="${item == null}">Preencha todos os campos para cadastrar. Não é possível sair desta tela com cadastro incompleto.</p>
             <div class="grid two">
                 <label>Nome completo
                     <input name="nome" required maxlength="180" th:value="${item != null} ? ${item.nomeCompleto} : ''"/>
                 </label>
                 <label>CPF
-                    <input name="cpf" required maxlength="14" th:value="${cpf}" placeholder="somente números"/>
+                    <input name="cpf" required maxlength="14" inputmode="numeric" autocomplete="off"
+                           pattern="(\d{3}\.\d{3}\.\d{3}-\d{2})|(\*\*\*\.\*\*\*\.\d{3}-\d{2})" placeholder="000.000.000-00"
+                           data-cpf-mask="1" th:value="${cpf}"/>
                 </label>
                 <label>Telefone
-                    <input name="telefone" maxlength="20" th:value="${telefone}"/>
+                    <input name="telefone" maxlength="20" th:required="${item == null}" th:value="${telefone}"/>
                 </label>
                 <label>E-mail
-                    <input name="email" maxlength="180" th:value="${email}"/>
+                    <input type="email" name="email" maxlength="180" th:required="${item == null}" th:value="${email}"/>
                 </label>
                 <label>Nascimento
-                    <input type="date" name="nascimento" th:value="${item != null} ? ${item.nascimento} : ''"/>
+                    <input type="date" name="nascimento" th:required="${item == null}"
+                           th:value="${item != null} ? ${item.nascimento} : ''"/>
                 </label>
-                <label>Terapeuta
-                    <select name="terapeutaId">
-                        <option value="">Não atribuído</option>
+                <label>Terapeuta de referência
+                    <select name="terapeutaId" th:required="${item == null}">
+                        <option value="">Selecione</option>
                         <option th:each="t : ${terapeutas}" th:value="${t.id}" th:text="${t.nomeCompleto}"
                                 th:selected="${item != null and item.terapeuta != null and item.terapeuta.id == t.id}"></option>
                     </select>
                 </label>
                 <label>Status
-                    <select name="status">
+                    <select name="status" required>
                         <option th:each="st : ${status}" th:value="${st}" th:text="${st}"
                                 th:selected="${item != null} ? ${item.status == st} : ${st.name() == 'ATIVO'}"></option>
                     </select>
                 </label>
             </div>
             <label>Observação da recepção (não é prontuário)
-                <textarea name="obs" maxlength="500" rows="3" th:text="${item != null} ? ${item.observacaoRecepcao} : ''"></textarea>
+                <textarea name="obs" maxlength="500" rows="3" th:required="${item == null}"
+                          th:text="${item != null} ? ${item.observacaoRecepcao} : ''"></textarea>
             </label>
-            <button class="btn" type="submit">Salvar com proteção</button>
         </form>
+        <div class="form-foot" th:if="${podeEditar or item == null}">
+            <button class="btn" type="submit" form="paciente-salvar">Salvar com proteção</button>
+            <form th:if="${item != null and podeEditar}" th:action="@{/pacientes/{id}/excluir(id=${item.id})}" method="post" class="mini">
+                <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button class="btn ghost risco" type="submit" data-confirm="Excluir este paciente e o histórico de sessões?">Excluir paciente</button>
+            </form>
+        </div>
+        <p th:if="${item != null and isTer}" class="actions">
+            <a class="btn" th:href="@{/pacientes/{id}/fichas(id=${item.id})}">Evolução do dia</a>
+        </p>
         <div th:if="${item != null and !podeEditar}">
             <p><strong th:text="${item.nomeCompleto}">Nome</strong></p>
-            <p class="muted">O seu perfil vê apenas o necessário para o cuidado clínico.</p>
         </div>
     </article>
+    <article class="card resumo-folha" th:if="${item != null}">
+        <header class="card-h">
+            <h2>Resumo do prontuário</h2>
+            <p class="hint">Cadastro, observação da recepção, terapias e constelações em um único documento.</p>
+        </header>
+        <div class="resumo-prosa">
+            <h3>Identificação</h3>
+            <p>
+                <strong th:text="${item.nomeCompleto}">Nome</strong>
+                <span th:if="${item.nascimento != null}" th:text="' · Nascimento ' + ${#temporals.format(item.nascimento, 'dd/MM/yyyy')}">nasc</span>
+                <span th:if="${item.status != null}" th:text="' · ' + ${item.status}">ATIVO</span>
+            </p>
+            <p>
+                <span th:if="${cpf != null and !#strings.isEmpty(cpf)}" th:text="'CPF ' + ${cpf}">CPF</span>
+                <span th:if="${telefone != null and !#strings.isEmpty(telefone)}" th:text="' · Tel. ' + ${telefone}">tel</span>
+                <span th:if="${email != null and !#strings.isEmpty(email)}" th:text="' · ' + ${email}">email</span>
+            </p>
+            <p th:if="${item.terapeuta != null}">
+                Terapeuta de referência:
+                <strong th:text="${item.terapeuta.nomeCompleto}">Terapeuta</strong>
+            </p>
+            <h3>Observação da recepção</h3>
+            <p class="resumo-obs" th:if="${item.observacaoRecepcao != null and !#strings.isEmpty(item.observacaoRecepcao)}"
+               th:text="${item.observacaoRecepcao}">obs</p>
+            <p class="muted" th:if="${item.observacaoRecepcao == null or #strings.isEmpty(item.observacaoRecepcao)}">Nenhuma observação da recepção no cadastro.</p>
+            <h3>Evolução clínica</h3>
+            <p class="empty" th:if="${resumo == null or resumo.isEmpty()}">Ainda não há terapias nem constelações registradas.</p>
+            <th:block th:each="r : ${resumo}">
+                <h4>
+                    <span th:text="${r.tipo}">Terapia</span>
+                    <span th:text="' · ' + ${r.quando}">data</span>
+                    <span th:text="' · ' + ${r.terapeuta}">Terapeuta</span>
+                    <small th:if="${r.alterado != null and r.alterado != '—'}" th:text="' · alterado em ' + ${r.alterado}">alt</small>
+                    <a class="btn ghost sm" th:if="${r.href != null}" th:href="${r.href}">Abrir</a>
+                </h4>
+                <div class="resumo-corpo" th:if="${isTer and r.corpoHtml != null and !#strings.isEmpty(r.corpoHtml)}" th:utext="${r.corpoHtml}"></div>
+                <p class="resumo-corpo" th:if="${isTer and (r.corpoHtml == null or #strings.isEmpty(r.corpoHtml)) and r.trecho != null and !#strings.isEmpty(r.trecho)}"
+                   th:text="${r.trecho}">texto</p>
+                <p class="muted" th:if="${isTer and (r.corpoHtml == null or #strings.isEmpty(r.corpoHtml)) and (r.trecho == null or #strings.isEmpty(r.trecho))}">Sem observação clínica neste registro.</p>
+            </th:block>
+        </div>
+    </article>
+    <div class="grid two" th:if="${item != null}">
+        <article class="card">
+            <header class="card-h"><h2>Terapias</h2></header>
+            <table class="tbl" th:if="${terapias != null and !terapias.isEmpty()}">
+                <thead>
+                <tr><th>Data</th><th>Terapeuta</th><th>Detalhe</th><th>Alteração</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${terapias}">
+                    <td th:text="${s.quando}">data</td>
+                    <td th:text="${s.terapeuta}">Terapeuta</td>
+                    <td th:text="${s.detalhe}">—</td>
+                    <td th:text="${s.alterado}">—</td>
+                    <td><a class="btn ghost sm" th:if="${s.href != null}" th:href="${s.href}">Abrir</a></td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="empty" th:if="${terapias == null or terapias.isEmpty()}">Ainda não há terapias registradas para este paciente.</p>
+        </article>
+        <article class="card">
+            <header class="card-h"><h2>Constelações</h2></header>
+            <table class="tbl" th:if="${constelacoes != null and !constelacoes.isEmpty()}">
+                <thead>
+                <tr><th>Data</th><th>Terapeuta</th><th>Detalhe</th><th>Alteração</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${constelacoes}">
+                    <td th:text="${c.quando}">data</td>
+                    <td th:text="${c.terapeuta}">Terapeuta</td>
+                    <td th:text="${c.detalhe}">—</td>
+                    <td th:text="${c.alterado}">—</td>
+                    <td><a class="btn ghost sm" th:if="${c.href != null}" th:href="${c.href}">Abrir</a></td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="empty" th:if="${constelacoes == null or constelacoes.isEmpty()}">Ainda não há constelações registradas para este paciente.</p>
+        </article>
+    </div>
 </section>
 </body>
 </html>

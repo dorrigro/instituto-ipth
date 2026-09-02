@@ -24,16 +24,31 @@ public class Lancamento {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "paciente_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "paciente_id")
     private Paciente paciente;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sessao_id")
     private Sessao sessao;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "conta_id", nullable = false)
+    private ContaBancaria conta;
+
     @Column(name = "valor_centavos", nullable = false)
     private int valorCentavos;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    private TipoLancamento tipo = TipoLancamento.ENTRADA;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    private OrigemLancamento origem = OrigemLancamento.CLINICA;
+
+    @Column(name = "of_tx_id", length = 80)
+    private String ofTxId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 24)
@@ -76,12 +91,44 @@ public class Lancamento {
         this.sessao = sessao;
     }
 
+    public ContaBancaria getConta() {
+        return conta;
+    }
+
+    public void setConta(ContaBancaria conta) {
+        this.conta = conta;
+    }
+
     public int getValorCentavos() {
         return valorCentavos;
     }
 
     public void setValorCentavos(int valorCentavos) {
         this.valorCentavos = valorCentavos;
+    }
+
+    public TipoLancamento getTipo() {
+        return tipo == null ? TipoLancamento.ENTRADA : tipo;
+    }
+
+    public void setTipo(TipoLancamento tipo) {
+        this.tipo = tipo == null ? TipoLancamento.ENTRADA : tipo;
+    }
+
+    public OrigemLancamento getOrigem() {
+        return origem == null ? OrigemLancamento.CLINICA : origem;
+    }
+
+    public void setOrigem(OrigemLancamento origem) {
+        this.origem = origem == null ? OrigemLancamento.CLINICA : origem;
+    }
+
+    public String getOfTxId() {
+        return ofTxId;
+    }
+
+    public void setOfTxId(String ofTxId) {
+        this.ofTxId = ofTxId;
     }
 
     public MetodoPagamento getMetodo() {
@@ -126,6 +173,10 @@ public class Lancamento {
 
     public Instant getCriadoEm() {
         return criadoEm;
+    }
+
+    public void setCriadoEm(Instant criadoEm) {
+        this.criadoEm = criadoEm;
     }
 
     public LocalDateTime getCriadoLocal() {

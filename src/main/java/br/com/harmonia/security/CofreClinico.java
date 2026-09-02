@@ -97,6 +97,43 @@ public class CofreClinico {
         }
     }
 
+    public byte[] cifrarBytes(byte[] dados) {
+        if (dados == null || dados.length == 0) {
+            throw new IllegalArgumentException("Arquivo vazio.");
+        }
+        try {
+            byte[] iv = new byte[IV];
+            random.nextBytes(iv);
+            Cipher c = Cipher.getInstance(GCM);
+            c.init(Cipher.ENCRYPT_MODE, chave, new GCMParameterSpec(TAG, iv));
+            byte[] ct = c.doFinal(dados);
+            ByteBuffer buf = ByteBuffer.allocate(iv.length + ct.length);
+            buf.put(iv);
+            buf.put(ct);
+            return buf.array();
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("Falha de proteção de dados.");
+        }
+    }
+
+    public byte[] decifrarBytes(byte[] blob) {
+        if (blob == null || blob.length < IV + 16) {
+            return new byte[0];
+        }
+        try {
+            ByteBuffer buf = ByteBuffer.wrap(blob);
+            byte[] iv = new byte[IV];
+            buf.get(iv);
+            byte[] ct = new byte[buf.remaining()];
+            buf.get(ct);
+            Cipher c = Cipher.getInstance(GCM);
+            c.init(Cipher.DECRYPT_MODE, chave, new GCMParameterSpec(TAG, iv));
+            return c.doFinal(ct);
+        } catch (Exception e) {
+            return new byte[0];
+        }
+    }
+
     public String hmacCpf(String cpf) {
         String n = somenteDigitos(cpf);
         try {
@@ -117,9 +154,17 @@ public class CofreClinico {
 
     public static String mascararCpf(String cpf) {
         String d = somenteDigitos(cpf);
-        if (d.length() < 4) {
+        if (d.length() != 11) {
             return "***.***.***-**";
         }
-        return "***.***.***-" + d.substring(d.length() - 2);
+        return "***.***." + d.substring(6, 9) + "-" + d.substring(9);
+    }
+
+    public static String formatarCpf(String cpf) {
+        String d = somenteDigitos(cpf);
+        if (d.length() != 11) {
+            return d;
+        }
+        return d.substring(0, 3) + "." + d.substring(3, 6) + "." + d.substring(6, 9) + "-" + d.substring(9);
     }
 }

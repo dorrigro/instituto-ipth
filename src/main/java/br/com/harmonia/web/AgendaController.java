@@ -1,9 +1,11 @@
 package br.com.harmonia.web;
 
+import br.com.harmonia.domain.MetodoPagamento;
 import br.com.harmonia.domain.Papel;
 import br.com.harmonia.domain.StatusSessao;
 import br.com.harmonia.security.SessaoAtual;
 import br.com.harmonia.service.AgendaService;
+import br.com.harmonia.service.FinanceiroService;
 import br.com.harmonia.service.PacienteService;
 import br.com.harmonia.service.UsuarioService;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -29,12 +31,15 @@ public class AgendaController {
     private final AgendaService agenda;
     private final PacienteService pacientes;
     private final UsuarioService usuarios;
+    private final FinanceiroService financeiro;
     private final SessaoAtual sessao;
 
-    public AgendaController(AgendaService agenda, PacienteService pacientes, UsuarioService usuarios, SessaoAtual sessao) {
+    public AgendaController(AgendaService agenda, PacienteService pacientes, UsuarioService usuarios,
+                            FinanceiroService financeiro, SessaoAtual sessao) {
         this.agenda = agenda;
         this.pacientes = pacientes;
         this.usuarios = usuarios;
+        this.financeiro = financeiro;
         this.sessao = sessao;
     }
 
@@ -47,6 +52,13 @@ public class AgendaController {
         model.addAttribute("pacientes", pacientes.listar(null));
         model.addAttribute("terapeutas", usuarios.terapeutas());
         model.addAttribute("podeAgendar", sessao.umDe(Papel.ADMIN, Papel.RECEPCAO));
+        model.addAttribute("statusRecepcao", new StatusSessao[] {
+                StatusSessao.AGENDADA, StatusSessao.AGUARDANDO, StatusSessao.REMARCADA, StatusSessao.CANCELADA
+        });
+        model.addAttribute("metodos", MetodoPagamento.values());
+        if (sessao.umDe(Papel.ADMIN, Papel.FINANCEIRO)) {
+            model.addAttribute("contas", financeiro.contasAtivas());
+        }
         model.addAttribute("titulo", "Agenda");
         return "agenda/dia";
     }
@@ -67,6 +79,35 @@ public class AgendaController {
         agenda.agendar(pacienteId, terapeutaId, ini, fim, tipo);
         ra.addFlashAttribute("ok", "Sessão agendada.");
         return "redirect:/agenda?data=" + inicio.toLocalDate();
+    }
+
+    @PostMapping("/{id}/situacao")
+    public String situacao(@PathVariable Long id,
+                           @RequestParam StatusSessao status,
+                           @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate remarcadaPara,
+                           @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
+                           RedirectAttributes ra) {
+        agenda.atualizarSituacao(id, status, remarcadaPara);
+        ra.addFlashAttribute("ok", "Situação atualizada.");
+        LocalDate dia = data == null ? LocalDate.now(ZONE) : data;
+        return "redirect:/agenda?data=" + dia;
+    }
+
+    @PostMapping("/{id}/recepcao")
+    public String recepcao(@PathVariable Long id,
+                           @RequestParam StatusSessao status,
+                           @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate remarcadaPara,
+                           @RequestParam int reais,
+                           @RequestParam int centavos,
+                           @RequestParam(required = false) boolean pago,
+                           @RequestParam(required = false) MetodoPagamento metodo,
+                           @RequestParam(required = false) Long contaId,
+                           @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
+                           RedirectAttributes ra) {
+        agenda.atualizarRecepcao(id, status, remarcadaPara, reais, centavos, pago, metodo, contaId);
+        ra.addFlashAttribute("ok", "Atendimento da recepção atualizado.");
+        LocalDate dia = data == null ? LocalDate.now(ZONE) : data;
+        return "redirect:/agenda?data=" + dia;
     }
 
     @PostMapping("/{id}/status")

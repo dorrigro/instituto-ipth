@@ -12,9 +12,9 @@
     </parent>
 
     <groupId>br.com.harmonia</groupId>
-    <artifactId>instituto-harmonia</artifactId>
+    <artifactId>instituto-ipth</artifactId>
     <version>1.0.0</version>
-    <name>Instituto Harmonia</name>
+    <name>Instituto Centro Terapêutico IPTH</name>
     <description>Sistema clínico para instituição psicoterapêutica</description>
 
     <properties>
@@ -64,7 +64,7 @@
     </dependencies>
 
     <build>
-        <finalName>harmonia</finalName>
+        <finalName>IPTH</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

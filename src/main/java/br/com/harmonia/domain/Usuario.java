@@ -44,6 +44,10 @@ public class Usuario {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 24)
+    private TemaVisual tema = TemaVisual.AZUL;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 24)
     private Papel papel;
 
     @Column(nullable = false)
@@ -167,6 +171,14 @@ public class Usuario {
 
     public void setEspecialidade(String especialidade) {
         this.especialidade = especialidade;
+    }
+
+    public TemaVisual getTema() {
+        return tema == null ? TemaVisual.AZUL : tema;
+    }
+
+    public void setTema(TemaVisual tema) {
+        this.tema = tema == null ? TemaVisual.AZUL : tema;
     }
 
     public LocalDateTime getUltimoAcessoLocal() {

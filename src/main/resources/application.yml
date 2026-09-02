@@ -17,8 +17,8 @@ spring:
           time_zone: America/Sao_Paulo
   servlet:
     multipart:
-      max-file-size: 1MB
-      max-request-size: 1MB
+      max-file-size: 8MB
+      max-request-size: 8MB
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -45,13 +45,21 @@ server:
         path: /
         max-age: -1
   tomcat:
-    max-http-form-post-size: 1MB
-    max-swallow-size: 1MB
+    max-http-form-post-size: 8MB
+    max-swallow-size: 8MB
 
 harmonia:
-  clinic-name: Instituto Harmonia
+  clinic-name: Instituto Centro Terapêutico IPTH
   seed: false
   master-key: ${HARMONIA_MASTER_KEY:}
+  openfinance:
+    enabled: true
+    provider: ${HARMONIA_OPENFINANCE_PROVIDER:pluggy}
+    poll-ms: 15000
+    pluggy:
+      base-url: https://api.pluggy.ai
+      client-id: ${HARMONIA_PLUGGY_CLIENT_ID:}
+      client-secret: ${HARMONIA_PLUGGY_CLIENT_SECRET:}
   rate-limit:
     login-max: 8
     login-window-seconds: 300

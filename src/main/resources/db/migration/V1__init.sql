@@ -115,4 +115,4 @@ CREATE TABLE clinica (
 );
 
 INSERT INTO clinica (id, nome, fone, cidade, sobre)
-VALUES (1, 'Instituto Harmonia', '(11) 0000-0000', 'São Paulo', 'Cuidado clínico com ética, sigilo e presença.');
+VALUES (1, 'Instituto Centro Terapêutico IPTH', '(11) 0000-0000', 'São Paulo', 'Cuidado clínico com ética, sigilo e presença.');

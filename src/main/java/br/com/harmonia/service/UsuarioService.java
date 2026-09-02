@@ -1,7 +1,14 @@
 package br.com.harmonia.service;
 
 import br.com.harmonia.domain.Papel;
+import br.com.harmonia.domain.Sessao;
+import br.com.harmonia.domain.TemaVisual;
 import br.com.harmonia.domain.Usuario;
+import br.com.harmonia.repo.ConstelacaoRepository;
+import br.com.harmonia.repo.LancamentoRepository;
+import br.com.harmonia.repo.PacienteRepository;
+import br.com.harmonia.repo.ProntuarioRepository;
+import br.com.harmonia.repo.SessaoRepository;
 import br.com.harmonia.repo.UsuarioRepository;
 import br.com.harmonia.security.SessaoAtual;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -15,18 +22,31 @@ import java.util.regex.Pattern;
 public class UsuarioService {
 
     private static final Pattern LOGIN = Pattern.compile("^[a-z0-9._-]{3,64}$");
-    private static final Pattern SENHA = Pattern.compile("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{12,80}$");
+    private static final Pattern SENHA = Pattern.compile("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,80}$");
 
     private final UsuarioRepository repo;
     private final PasswordEncoder encoder;
     private final AuditoriaService auditoria;
     private final SessaoAtual sessao;
+    private final PacienteRepository pacientes;
+    private final SessaoRepository sessoes;
+    private final ProntuarioRepository prontuarios;
+    private final ConstelacaoRepository constelacoes;
+    private final LancamentoRepository lancamentos;
 
-    public UsuarioService(UsuarioRepository repo, PasswordEncoder encoder, AuditoriaService auditoria, SessaoAtual sessao) {
+    public UsuarioService(UsuarioRepository repo, PasswordEncoder encoder, AuditoriaService auditoria,
+                          SessaoAtual sessao, PacienteRepository pacientes, SessaoRepository sessoes,
+                          ProntuarioRepository prontuarios, ConstelacaoRepository constelacoes,
+                          LancamentoRepository lancamentos) {
         this.repo = repo;
         this.encoder = encoder;
         this.auditoria = auditoria;
         this.sessao = sessao;
+        this.pacientes = pacientes;
+        this.sessoes = sessoes;
+        this.prontuarios = prontuarios;
+        this.constelacoes = constelacoes;
+        this.lancamentos = lancamentos;
     }
 
     public List<Usuario> todos() {
@@ -78,6 +98,67 @@ public class UsuarioService {
     }
 
     @Transactional
+    public void redefinirSenha(Long id, String senhaAtual, String novaSenha, String confirmacao) {
+        if (sessao.obrigatorio().getPapel() != Papel.ADMIN) {
+            throw new AcessoNegado();
+        }
+        Usuario admin = sessao.obrigatorio();
+        if (senhaAtual == null || !encoder.matches(senhaAtual, admin.getSenhaHash())) {
+            throw new NegocioException("Senha atual incorreta.");
+        }
+        if (novaSenha == null || !novaSenha.equals(confirmacao)) {
+            throw new NegocioException("A confirmação da nova senha não confere.");
+        }
+        validarSenha(novaSenha);
+        Usuario u = porId(id);
+        if (encoder.matches(novaSenha, u.getSenhaHash())) {
+            throw new NegocioException("A nova senha precisa ser diferente da atual.");
+        }
+        u.setSenhaHash(encoder.encode(novaSenha));
+        u.setFalhasLogin(0);
+        u.setBloqueadoAte(null);
+        repo.save(u);
+        auditoria.registrar(admin, "REDEFINIR_SENHA", "USUARIO", u.getLogin(), sessao.ip(), "senha");
+    }
+
+    @Transactional
+    public void excluir(Long id) {
+        if (sessao.obrigatorio().getPapel() != Papel.ADMIN) {
+            throw new AcessoNegado();
+        }
+        Usuario u = porId(id);
+        if (u.getId().equals(sessao.obrigatorio().getId())) {
+            throw new NegocioException("Você não pode excluir o próprio acesso.");
+        }
+        if (u.getPapel() == Papel.ADMIN && repo.countByPapel(Papel.ADMIN) <= 1) {
+            throw new NegocioException("Mantenha pelo menos um administrador.");
+        }
+        for (var p : pacientes.findByTerapeutaIdOrderByNomeCompletoAsc(id)) {
+            p.setTerapeuta(null);
+            pacientes.save(p);
+        }
+        for (Sessao s : sessoes.findByTerapeutaId(id)) {
+            constelacoes.deleteBySessaoId(s.getId());
+            prontuarios.deleteBySessaoId(s.getId());
+            lancamentos.findBySessaoId(s.getId()).ifPresent(lancamentos::delete);
+            sessoes.delete(s);
+        }
+        Usuario substituto = sessao.obrigatorio();
+        for (Sessao s : sessoes.findByCriadoPorId(id)) {
+            s.setCriadoPor(substituto);
+            sessoes.save(s);
+        }
+        for (var l : lancamentos.findByCriadoPorId(id)) {
+            l.setCriadoPor(substituto);
+            lancamentos.save(l);
+        }
+        constelacoes.deleteByTerapeutaId(id);
+        prontuarios.deleteByTerapeutaId(id);
+        repo.delete(u);
+        auditoria.registrar(substituto, "EXCLUIR", "USUARIO", u.getLogin(), sessao.ip(), u.getPapel().name());
+    }
+
+    @Transactional
     public void atualizarPerfil(String nome, String email, String telefone, String registro, String especialidade) {
         Usuario u = sessao.obrigatorio();
         u.setNomeCompleto(limparNome(nome));
@@ -91,6 +172,14 @@ public class UsuarioService {
         u.setEspecialidade(limparOpcional(especialidade, 80));
         repo.save(u);
         auditoria.registrar(u, "CONTA_PERFIL", "USUARIO", u.getLogin(), sessao.ip(), "perfil");
+    }
+
+    @Transactional
+    public void atualizarTema(TemaVisual tema) {
+        Usuario u = sessao.obrigatorio();
+        u.setTema(tema == null ? TemaVisual.AZUL : tema);
+        repo.save(u);
+        auditoria.registrar(u, "CONTA_TEMA", "USUARIO", u.getLogin(), sessao.ip(), u.getTema().name());
     }
 
     @Transactional
@@ -126,7 +215,7 @@ public class UsuarioService {
 
     public static void validarSenha(String senha) {
         if (senha == null || !SENHA.matcher(senha).matches()) {
-            throw new NegocioException("Senha fraca. Use 12+ caracteres com maiúscula, minúscula, número e símbolo.");
+            throw new NegocioException("Senha fraca. Use 8+ caracteres com maiúscula, minúscula, número e símbolo.");
         }
     }
 

@@ -64,8 +64,10 @@ public class SegurancaConfig implements WebMvcConfigurer {
                         .permissionsPolicyHeader(p -> p.policy("camera=(), microphone=(), geolocation=(), payment=(), usb=()"))
                         .contentSecurityPolicy(csp -> {
                             String d = "default-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; " +
-                                    "script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; " +
-                                    "connect-src 'self'; object-src 'none'";
+                                    "script-src 'self' https://cdn.pluggy.ai; style-src 'self' 'unsafe-inline' https://cdn.pluggy.ai; " +
+                                    "img-src 'self' data: https://cdn.pluggy.ai; font-src 'self'; " +
+                                    "connect-src 'self' https://api.pluggy.ai https://cdn.pluggy.ai https://connect.pluggy.ai; " +
+                                    "frame-src 'self' https://connect.pluggy.ai https://cdn.pluggy.ai; object-src 'none'";
                             if (StartupGuard.isProd(env)) {
                                 d += "; upgrade-insecure-requests";
                             }
@@ -80,10 +82,10 @@ public class SegurancaConfig implements WebMvcConfigurer {
                 )
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/.env", "/.env.*", "/.git/**", "/actuator/**", "/h2-console/**", "/application.yml").denyAll()
-                        .requestMatchers("/entrar", "/css/**", "/js/**", "/favicon.ico", "/erro", "/error", "/robots.txt").permitAll()
+                        .requestMatchers("/entrar", "/css/**", "/js/**", "/img/**", "/favicon.ico", "/erro", "/error", "/robots.txt").permitAll()
                         .requestMatchers(HttpMethod.POST, "/entrar").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/financeiro/**").hasAnyRole("ADMIN", "FINANCEIRO")
+                        .requestMatchers("/financeiro", "/financeiro/**").hasAnyRole("ADMIN", "FINANCEIRO")
                         .requestMatchers("/prontuario/**").hasRole("TERAPEUTA")
                         .requestMatchers("/pacientes/**", "/agenda/**").hasAnyRole("ADMIN", "RECEPCAO", "TERAPEUTA", "FINANCEIRO")
                         .anyRequest().authenticated()
@@ -134,8 +136,8 @@ public class SegurancaConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.setOrder(Integer.MAX_VALUE);
-        registry.addResourceHandler("/css/**", "/js/**")
-                .addResourceLocations("classpath:/static/css/", "classpath:/static/js/")
+        registry.addResourceHandler("/css/**", "/js/**", "/img/**")
+                .addResourceLocations("classpath:/static/css/", "classpath:/static/js/", "classpath:/static/img/")
                 .setCachePeriod(86_400);
     }
 }

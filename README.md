@@ -1,4 +1,4 @@
-# Instituto Harmonia
+# Instituto Centro Terapêutico IPTH
 
 Sistema interno para instituição psicoterapêutica: **Administração**, **Financeiro**, **Recepção** e **Terapeutas**.
 

@@ -33,9 +33,6 @@
                 <label>Telefone
                     <input name="telefone" maxlength="40" th:value="${conta.telefone}" placeholder="(11) 00000-0000"/>
                 </label>
-                <label>Registro profissional (CRP / CFP)
-                    <input name="registro" maxlength="40" th:value="${conta.registroProfissional}"/>
-                </label>
                 <label>Especialidade ou área
                     <input name="especialidade" maxlength="80" th:value="${conta.especialidade}" placeholder="Ex.: TCC, psicanálise"/>
                 </label>
@@ -43,6 +40,39 @@
             </form>
         </article>
     </div>
+    <article class="card">
+        <header class="card-h"><h2>Visual da lateral</h2></header>
+        <p class="hint">Escolha a cor da barra esquerda e a logo. A alteração vale só para a sua conta.</p>
+        <div class="temas">
+            <form th:action="@{/conta/tema}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <input type="hidden" name="tema" value="AZUL"/>
+                <button class="tema-opt" type="submit" th:classappend="${conta.tema.name() == 'AZUL'} ? ' on'">
+                    <span class="tema-preview tema-preview-azul"></span>
+                    <strong>Azul e logo branca</strong>
+                    <small>Lateral #413BB2 · página branca</small>
+                </button>
+            </form>
+            <form th:action="@{/conta/tema}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <input type="hidden" name="tema" value="VERDE"/>
+                <button class="tema-opt" type="submit" th:classappend="${conta.tema.name() == 'VERDE'} ? ' on'">
+                    <span class="tema-preview tema-preview-verde"></span>
+                    <strong>Verde e logo bege</strong>
+                    <small>Lateral verde-floresta · página #8FBC8F</small>
+                </button>
+            </form>
+            <form th:action="@{/conta/tema}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <input type="hidden" name="tema" value="LILAS"/>
+                <button class="tema-opt" type="submit" th:classappend="${conta.tema.name() == 'LILAS'} ? ' on'">
+                    <span class="tema-preview tema-preview-lilas"></span>
+                    <strong>Lilás e logo azul</strong>
+                    <small>Lateral #B8B7E8</small>
+                </button>
+            </form>
+        </div>
+    </article>
     <article class="card form-card">
         <header class="card-h"><h2>Senha</h2></header>
         <form th:action="@{/conta/senha}" method="post" class="grid two" autocomplete="off">
@@ -52,14 +82,14 @@
             </label>
             <span></span>
             <label>Nova senha
-                <input type="password" name="nova" required minlength="12" maxlength="80" autocomplete="new-password"/>
+                <input type="password" name="nova" required minlength="8" maxlength="80" autocomplete="new-password"/>
             </label>
             <label>Confirmar nova senha
-                <input type="password" name="confirmacao" required minlength="12" maxlength="80" autocomplete="new-password"/>
+                <input type="password" name="confirmacao" required minlength="8" maxlength="80" autocomplete="new-password"/>
             </label>
             <div class="actions"><button class="btn" type="submit">Alterar senha</button></div>
         </form>
-        <p class="hint">Mínimo de 12 caracteres, com maiúscula, minúscula, número e símbolo.</p>
+        <p class="hint">Mínimo de 8 caracteres, com maiúscula, minúscula, número e símbolo.</p>
     </article>
 </section>
 </body>

@@ -4,7 +4,12 @@ import br.com.harmonia.domain.Paciente;
 import br.com.harmonia.domain.Papel;
 import br.com.harmonia.domain.StatusPaciente;
 import br.com.harmonia.domain.Usuario;
+import br.com.harmonia.domain.Sessao;
+import br.com.harmonia.repo.ConstelacaoRepository;
+import br.com.harmonia.repo.LancamentoRepository;
 import br.com.harmonia.repo.PacienteRepository;
+import br.com.harmonia.repo.ProntuarioRepository;
+import br.com.harmonia.repo.SessaoRepository;
 import br.com.harmonia.repo.UsuarioRepository;
 import br.com.harmonia.security.CofreClinico;
 import br.com.harmonia.security.SessaoAtual;
@@ -20,24 +25,33 @@ public class PacienteService {
 
     private final PacienteRepository repo;
     private final UsuarioRepository usuarios;
+    private final SessaoRepository sessoes;
+    private final ProntuarioRepository prontuarios;
+    private final ConstelacaoRepository constelacoes;
+    private final LancamentoRepository lancamentos;
     private final CofreClinico cofre;
     private final SessaoAtual sessao;
     private final AuditoriaService auditoria;
+    private final FichaPacienteService fichasPaciente;
 
-    public PacienteService(PacienteRepository repo, UsuarioRepository usuarios, CofreClinico cofre,
-                           SessaoAtual sessao, AuditoriaService auditoria) {
+    public PacienteService(PacienteRepository repo, UsuarioRepository usuarios, SessaoRepository sessoes,
+                           ProntuarioRepository prontuarios, ConstelacaoRepository constelacoes,
+                           LancamentoRepository lancamentos, CofreClinico cofre, SessaoAtual sessao,
+                           AuditoriaService auditoria, FichaPacienteService fichasPaciente) {
         this.repo = repo;
         this.usuarios = usuarios;
+        this.sessoes = sessoes;
+        this.prontuarios = prontuarios;
+        this.constelacoes = constelacoes;
+        this.lancamentos = lancamentos;
         this.cofre = cofre;
         this.sessao = sessao;
         this.auditoria = auditoria;
+        this.fichasPaciente = fichasPaciente;
     }
 
     public List<Paciente> listar(String busca) {
-        Usuario eu = sessao.obrigatorio();
-        if (eu.getPapel() == Papel.TERAPEUTA) {
-            return repo.findByTerapeutaIdOrderByNomeCompletoAsc(eu.getId());
-        }
+        sessao.obrigatorio();
         if (busca != null && !busca.isBlank()) {
             String q = busca.trim();
             String dig = CofreClinico.somenteDigitos(q);
@@ -50,14 +64,7 @@ public class PacienteService {
     }
 
     public Paciente visivel(Long id) {
-        Paciente p = repo.findComTerapeuta(id).orElseThrow(RecursoNaoEncontrado::new);
-        Usuario eu = sessao.obrigatorio();
-        if (eu.getPapel() == Papel.TERAPEUTA) {
-            if (p.getTerapeuta() == null || !p.getTerapeuta().getId().equals(eu.getId())) {
-                throw new AcessoNegado();
-            }
-        }
-        return p;
+        return repo.findComTerapeuta(id).orElseThrow(RecursoNaoEncontrado::new);
     }
 
     @Transactional
@@ -66,11 +73,24 @@ public class PacienteService {
         if (!sessao.umDe(Papel.ADMIN, Papel.RECEPCAO)) {
             throw new AcessoNegado();
         }
+        Paciente p = id == null ? new Paciente() : visivel(id);
         String dig = CofreClinico.somenteDigitos(cpf);
+        boolean mascarado = cpf != null && cpf.indexOf('*') >= 0;
+        if (id != null && mascarado) {
+            dig = CofreClinico.somenteDigitos(cofre.decifrar(p.getCpfCifra()));
+        }
         if (dig.length() != 11) {
             throw new NegocioException("CPF inválido.");
         }
-        Paciente p = id == null ? new Paciente() : visivel(id);
+        if (id == null) {
+            if (telefone == null || telefone.isBlank()
+                    || email == null || email.isBlank()
+                    || nascimento == null
+                    || terapeutaId == null
+                    || obs == null || obs.isBlank()) {
+                throw new NegocioException("Preencha todos os campos do novo paciente.");
+            }
+        }
         String hmac = cofre.hmacCpf(dig);
         repo.findByCpfHmac(hmac).ifPresent(existente -> {
             if (id == null || !existente.getId().equals(id)) {
@@ -101,11 +121,35 @@ public class PacienteService {
         return p;
     }
 
+    @Transactional
+    public void excluir(Long id) {
+        if (!sessao.umDe(Papel.ADMIN, Papel.RECEPCAO)) {
+            throw new AcessoNegado();
+        }
+        Paciente p = visivel(id);
+        for (Sessao s : sessoes.findByPacienteIdOrderByInicioDesc(id)) {
+            constelacoes.deleteBySessaoId(s.getId());
+            prontuarios.deleteBySessaoId(s.getId());
+            lancamentos.findBySessaoId(s.getId()).ifPresent(lancamentos::delete);
+            sessoes.delete(s);
+        }
+        lancamentos.deleteAll(lancamentos.findByPacienteId(id));
+        constelacoes.deleteByPacienteId(id);
+        prontuarios.deleteByPacienteId(id);
+        fichasPaciente.excluirDoPaciente(id);
+        repo.delete(p);
+        auditoria.registrar(sessao.obrigatorio(), "EXCLUIR", "PACIENTE", String.valueOf(id), sessao.ip(), p.getNomeCompleto());
+    }
+
     public String cpf(Paciente p) {
         if (sessao.umDe(Papel.ADMIN, Papel.RECEPCAO, Papel.FINANCEIRO)) {
             return CofreClinico.mascararCpf(cofre.decifrar(p.getCpfCifra()));
         }
         return "***.***.***-**";
+    }
+
+    public String cpfParaFormulario(Paciente p) {
+        return cpf(p);
     }
 
     public String telefone(Paciente p) {
