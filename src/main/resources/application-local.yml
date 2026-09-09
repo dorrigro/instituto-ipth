@@ -30,3 +30,4 @@ harmonia:
     enabled: true
     provider: ${HARMONIA_OPENFINANCE_PROVIDER:sandbox}
     poll-ms: 15000
+    redirect-uri: http://127.0.0.1:8080/financeiro/open-finance/retorno

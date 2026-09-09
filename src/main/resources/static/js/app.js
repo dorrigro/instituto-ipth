@@ -51,49 +51,57 @@ document.querySelectorAll("[data-print]").forEach(function (b) {
         var i = document.querySelector('input[name="_csrf"]');
         return i ? { name: i.getAttribute("name") || "_csrf", value: i.value } : { name: "_csrf", value: "" };
     }
+    function vincular(contaId, itemId) {
+        var f = document.createElement("form");
+        f.method = "post";
+        f.action = "/financeiro/contas/" + contaId + "/open-finance";
+        var tok = csrf();
+        [["hidden", tok.name, tok.value], ["hidden", "itemId", itemId || ""]].forEach(function (row) {
+            var el = document.createElement("input");
+            el.type = row[0];
+            el.name = row[1];
+            el.value = row[2];
+            f.appendChild(el);
+        });
+        document.body.appendChild(f);
+        f.submit();
+    }
     botoes.forEach(function (btn) {
         btn.addEventListener("click", function () {
             var id = btn.getAttribute("data-of-connect");
             fetch("/financeiro/open-finance/token", { credentials: "same-origin", headers: { Accept: "application/json" } })
                 .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
                 .then(function (d) {
-                    function abrir() {
-                        var w = new window.PluggyConnect({
-                            connectToken: d.accessToken,
-                            includeSandbox: true,
-                            onSuccess: function (item) {
-                                var itemId = item && ((item.item && item.item.id) || item.id);
-                                var f = document.createElement("form");
-                                f.method = "post";
-                                f.action = "/financeiro/contas/" + id + "/open-finance";
-                                var tok = csrf();
-                                var a = document.createElement("input");
-                                a.type = "hidden";
-                                a.name = tok.name;
-                                a.value = tok.value;
-                                var b = document.createElement("input");
-                                b.type = "hidden";
-                                b.name = "itemId";
-                                b.value = itemId || "";
-                                f.appendChild(a);
-                                f.appendChild(b);
-                                document.body.appendChild(f);
-                                f.submit();
-                            }
-                        });
-                        w.init();
-                    }
-                    if (window.PluggyConnect) {
-                        abrir();
+                    if (d.fluxo === "pluggy") {
+                        function abrir() {
+                            var w = new window.PluggyConnect({
+                                connectToken: d.accessToken,
+                                includeSandbox: false,
+                                onSuccess: function (item) {
+                                    var itemId = item && ((item.item && item.item.id) || item.id);
+                                    vincular(id, itemId);
+                                }
+                            });
+                            w.init();
+                        }
+                        if (window.PluggyConnect) {
+                            abrir();
+                            return;
+                        }
+                        var s = document.createElement("script");
+                        s.src = "https://cdn.pluggy.ai/pluggy-connect/latest/pluggy-connect.js";
+                        s.onload = abrir;
+                        document.head.appendChild(s);
                         return;
                     }
-                    var s = document.createElement("script");
-                    s.src = "https://cdn.pluggy.ai/pluggy-connect/latest/pluggy-connect.js";
-                    s.onload = abrir;
-                    document.head.appendChild(s);
+                    if (d.fluxo === "banco") {
+                        window.location.href = "/financeiro/open-finance/ir?contaId=" + encodeURIComponent(id);
+                        return;
+                    }
+                    window.alert("Open Finance ainda não está configurado para autorização bancária.");
                 })
                 .catch(function () {
-                    window.alert("Não foi possível iniciar o Open Finance.");
+                    window.alert("Não foi possível iniciar a autorização do banco.");
                 });
         });
     });
@@ -302,4 +310,99 @@ document.querySelectorAll("[data-print]").forEach(function (b) {
         var el = drop.querySelector("[data-anexo-nome]");
         if (el && input.files && input.files[0]) el.textContent = input.files[0].name;
     }
+})();
+
+document.addEventListener("click", function (e) {
+    document.querySelectorAll("details.bell").forEach(function (d) {
+        if (!d.contains(e.target)) d.removeAttribute("open");
+    });
+});
+
+(function () {
+    var msg = "A confirmação deve ser idêntica à nova senha.";
+    document.querySelectorAll("[data-senha-confirma]").forEach(function (conf) {
+        var form = conf.form;
+        if (!form) return;
+        var nova = form.querySelector("[data-senha-nova]");
+        if (!nova) return;
+        var wrap = conf.closest(".confirma-senha");
+        function checar() {
+            var ok = !conf.value || conf.value === nova.value;
+            conf.setCustomValidity(ok ? "" : msg);
+            if (wrap) wrap.classList.toggle("diferente", !ok && (conf.value.length > 0 || document.activeElement === conf));
+        }
+        ["input", "change", "blur"].forEach(function (ev) {
+            conf.addEventListener(ev, checar);
+            nova.addEventListener(ev, checar);
+        });
+        conf.addEventListener("focus", checar);
+        form.addEventListener("submit", checar);
+    });
+})();
+
+(function () {
+    var form = document.querySelector("[data-novo-lancamento]");
+    if (!(form instanceof HTMLFormElement)) return;
+    var tipo = form.querySelector("[name='tipo']");
+    var pac = form.querySelector("[name='pacienteId']");
+    var vazio = pac instanceof HTMLSelectElement ? pac.querySelector("option[value='']") : null;
+    function syncPaciente() {
+        if (!(tipo instanceof HTMLSelectElement) || !(pac instanceof HTMLSelectElement) || !vazio) return;
+        var entrada = tipo.value === "ENTRADA";
+        vazio.textContent = entrada
+            ? (vazio.getAttribute("data-pac-entrada") || "Selecione o paciente")
+            : (vazio.getAttribute("data-pac-retirada") || "Sem paciente");
+        pac.required = entrada;
+        if (!entrada) {
+            pac.setCustomValidity("");
+        }
+    }
+    if (tipo) tipo.addEventListener("change", syncPaciente);
+    syncPaciente();
+})();
+
+(function () {
+    document.querySelectorAll("[data-valor-mask]").forEach(function (el) {
+        if (!(el instanceof HTMLInputElement)) return;
+        function soDigitos(v) {
+            return (v || "").replace(/\D/g, "").slice(0, 7);
+        }
+        function formatar(d) {
+            var n = soDigitos(d);
+            if (!n) return "";
+            while (n.length < 3) n = "0" + n;
+            var reais = n.slice(0, -2).replace(/^0+(?=\d)/, "") || "0";
+            return reais + "," + n.slice(-2);
+        }
+        function aplicar() {
+            var fmt = formatar(el.value);
+            if (el.value !== fmt) el.value = fmt;
+        }
+        el.addEventListener("input", aplicar);
+        el.addEventListener("blur", aplicar);
+        aplicar();
+    });
+})();
+
+(function () {
+    var pac = document.querySelector("select[name='pacienteId'][data-pref-terapeuta]");
+    var ter = document.querySelector("select[name='terapeutaId']");
+    if (!(pac instanceof HTMLSelectElement) || !(ter instanceof HTMLSelectElement)) return;
+    pac.addEventListener("change", function () {
+        var opt = pac.selectedOptions[0];
+        var id = opt ? opt.getAttribute("data-terapeuta") : "";
+        if (id) ter.value = id;
+    });
+})();
+
+(function () {
+    document.querySelectorAll("[data-copy]").forEach(function (el) {
+        el.addEventListener("click", function () {
+            var v = el.getAttribute("data-copy") || "";
+            if (v.charAt(0) === "/") v = window.location.origin + v;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(v).catch(function () {});
+            }
+        });
+    });
 })();

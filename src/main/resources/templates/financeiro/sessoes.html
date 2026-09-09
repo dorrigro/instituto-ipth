@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::section})}">
+<body>
+<section>
+    <nav class="fin-tabs" aria-label="Financeiro">
+        <a th:href="@{/financeiro}">Caixa</a>
+        <a th:href="@{/financeiro/sessoes}" class="on">Sessões dos terapeutas</a>
+    </nav>
+    <p class="hint">Cada terapeuta tem o próprio levantamento de sessões pagas no mês (horário de Brasília). Os valores não se misturam.</p>
+    <form class="toolbar" method="get" th:action="@{/financeiro/sessoes}">
+        <input type="hidden" name="terapeutaId" th:if="${terapeutaId != null}" th:value="${terapeutaId}"/>
+        <label>Mês
+            <select name="mes">
+                <option value="1" th:selected="${mes == 1}">Janeiro</option>
+                <option value="2" th:selected="${mes == 2}">Fevereiro</option>
+                <option value="3" th:selected="${mes == 3}">Março</option>
+                <option value="4" th:selected="${mes == 4}">Abril</option>
+                <option value="5" th:selected="${mes == 5}">Maio</option>
+                <option value="6" th:selected="${mes == 6}">Junho</option>
+                <option value="7" th:selected="${mes == 7}">Julho</option>
+                <option value="8" th:selected="${mes == 8}">Agosto</option>
+                <option value="9" th:selected="${mes == 9}">Setembro</option>
+                <option value="10" th:selected="${mes == 10}">Outubro</option>
+                <option value="11" th:selected="${mes == 11}">Novembro</option>
+                <option value="12" th:selected="${mes == 12}">Dezembro</option>
+            </select>
+        </label>
+        <label>Ano
+            <select name="ano">
+                <option th:each="a : ${#numbers.sequence(ano - 2, ano + 1)}" th:value="${a}"
+                        th:text="${a}" th:selected="${a == ano}"></option>
+            </select>
+        </label>
+        <button class="btn" type="submit">Ver mês</button>
+    </form>
+    <div class="contas-grid">
+        <a class="conta-card" th:href="@{/financeiro/sessoes(ano=${ano}, mes=${mes})}"
+           th:classappend="${terapeutaId == null} ? ' on'">
+            <strong>Todos os terapeutas</strong>
+            <small>Um bloco por profissional</small>
+            <span>Sessões <em th:text="${lev.quantidadeClinica}">0</em></span>
+            <span>Total <em th:text="${lev.totalClinicaTxt}">R$ 0,00</em></span>
+        </a>
+        <a class="conta-card" th:each="r : ${lev.terapeutas}"
+           th:href="@{/financeiro/sessoes(ano=${ano}, mes=${mes}, terapeutaId=${r.terapeuta.id})}"
+           th:classappend="${terapeutaId != null and terapeutaId == r.terapeuta.id} ? ' on'">
+            <strong th:text="${r.terapeuta.nomeCompleto}">Terapeuta</strong>
+            <small>Sessões pagas neste mês</small>
+            <span>Sessões <em th:text="${r.quantidade}">0</em></span>
+            <span>Total <em th:text="${r.totalTxt}">R$ 0,00</em></span>
+        </a>
+    </div>
+    <div class="grid metrics">
+        <article class="card metric">
+            <span th:text="${terapeutaId == null} ? 'Sessões pagas (todos)' : 'Sessões pagas'">Sessões pagas</span>
+            <strong th:text="${lev.quantidade}">0</strong>
+        </article>
+        <article class="card metric">
+            <span th:text="${terapeutaId == null} ? 'Total do mês (todos)' : 'Total deste terapeuta'">Total do mês</span>
+            <strong th:text="${lev.totalTxt}">R$ 0,00</strong>
+        </article>
+    </div>
+    <article class="card tera-bloco" th:each="r : ${lev.blocos}">
+        <header class="card-h tera-h">
+            <div>
+                <p class="kicker">Terapeuta</p>
+                <h2 th:text="${r.terapeuta.nomeCompleto}">Terapeuta</h2>
+            </div>
+            <p class="hint"><span th:text="${r.quantidade}">0</span> sessão(ões) · <strong class="mono" th:text="${r.totalTxt}">R$ 0,00</strong></p>
+        </header>
+        <table class="tbl" th:if="${!r.sessoes.isEmpty()}">
+            <thead>
+            <tr><th>Data</th><th>Paciente</th><th>Método</th><th>Valor</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${r.sessoes}">
+                <td th:text="${s.inicioLocal != null} ? ${#temporals.format(s.inicioLocal, 'dd/MM/yyyy HH:mm')} : '—'">data</td>
+                <td th:text="${s.paciente.nomeCompleto}">Paciente</td>
+                <td th:text="${s.metodo != null} ? ${s.metodo.rotulo} : '—'">Pix</td>
+                <td class="mono" th:text="${s.valorFormatado}">R$ 0,00</td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="empty" th:if="${r.sessoes.isEmpty()}">Nenhuma sessão paga neste mês para este terapeuta.</p>
+    </article>
+    <p class="empty" th:if="${lev.blocos.isEmpty()}">Nenhum terapeuta cadastrado.</p>
+</section>
+</body>
+</html>

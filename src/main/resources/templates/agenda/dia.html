@@ -11,9 +11,10 @@
         <form th:action="@{/agenda}" method="post" class="grid two">
             <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
             <label>Paciente
-                <select name="pacienteId" required>
+                <select name="pacienteId" required data-pref-terapeuta>
                     <option value="">Selecione</option>
-                    <option th:each="p : ${pacientes}" th:value="${p.id}" th:text="${p.nomeCompleto}"></option>
+                    <option th:each="p : ${pacientes}" th:value="${p.id}" th:text="${p.nomeCompleto}"
+                            th:attr="data-terapeuta=${p.terapeuta != null} ? ${p.terapeuta.id} : ''"></option>
                 </select>
             </label>
             <label>Terapeuta
@@ -101,7 +102,7 @@
                         </label>
                         <label>Método
                             <select name="metodo">
-                                <option th:each="m : ${metodos}" th:value="${m}" th:text="${m}"
+                                <option th:each="m : ${metodos}" th:value="${m}" th:text="${m.rotulo}"
                                         th:selected="${s.metodo == m}"></option>
                             </select>
                         </label>

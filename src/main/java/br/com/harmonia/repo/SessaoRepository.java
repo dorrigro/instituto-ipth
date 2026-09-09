@@ -27,6 +27,9 @@ public interface SessaoRepository extends JpaRepository<Sessao, Long> {
     @Query("select s from Sessao s join fetch s.paciente where s.pago = true")
     List<Sessao> findByPagoTrue();
 
+    @Query("select s from Sessao s join fetch s.terapeuta join fetch s.paciente where s.pago = true and s.inicio >= :de and s.inicio < :ate order by s.terapeuta.nomeCompleto, s.inicio")
+    List<Sessao> findPagasEntre(@Param("de") Instant de, @Param("ate") Instant ate);
+
     List<Sessao> findByTerapeutaId(Long terapeutaId);
 
     List<Sessao> findByCriadoPorId(Long criadoPorId);

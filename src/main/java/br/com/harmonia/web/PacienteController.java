@@ -5,8 +5,10 @@ import br.com.harmonia.domain.Papel;
 import br.com.harmonia.domain.Sessao;
 import br.com.harmonia.domain.StatusPaciente;
 import br.com.harmonia.domain.TipoFicha;
+import br.com.harmonia.domain.MetodoPagamento;
 import br.com.harmonia.security.SessaoAtual;
 import br.com.harmonia.service.AgendaService;
+import br.com.harmonia.service.CobrancaService;
 import br.com.harmonia.service.PacienteService;
 import br.com.harmonia.service.ProntuarioService;
 import br.com.harmonia.service.UsuarioService;
@@ -50,15 +52,18 @@ public class PacienteController {
     private final AgendaService agenda;
     private final ProntuarioService prontuario;
     private final FichaPacienteService fichasPaciente;
+    private final CobrancaService cobrancas;
     private final SessaoAtual sessao;
 
     public PacienteController(PacienteService service, UsuarioService usuarios, AgendaService agenda,
-                              ProntuarioService prontuario, FichaPacienteService fichasPaciente, SessaoAtual sessao) {
+                              ProntuarioService prontuario, FichaPacienteService fichasPaciente,
+                              CobrancaService cobrancas, SessaoAtual sessao) {
         this.service = service;
         this.usuarios = usuarios;
         this.agenda = agenda;
         this.prontuario = prontuario;
         this.fichasPaciente = fichasPaciente;
+        this.cobrancas = cobrancas;
         this.sessao = sessao;
     }
 
@@ -86,6 +91,7 @@ public class PacienteController {
         model.addAttribute("terapeutas", usuarios.terapeutas());
         model.addAttribute("status", StatusPaciente.values());
         model.addAttribute("podeEditar", true);
+        model.addAttribute("metodosRecepcao", MetodoPagamento.daRecepcao());
         return "pacientes/form";
     }
 
@@ -103,6 +109,10 @@ public class PacienteController {
         model.addAttribute("isTer", sessao.tem(Papel.TERAPEUTA));
         model.addAttribute("podeHistorico", sessao.umDe(Papel.ADMIN, Papel.RECEPCAO, Papel.TERAPEUTA));
         model.addAttribute("hoje", LocalDate.now(ZONE));
+        model.addAttribute("metodosRecepcao", MetodoPagamento.daRecepcao());
+        if (sessao.umDe(Papel.ADMIN, Papel.RECEPCAO)) {
+            model.addAttribute("cobrancas", cobrancas.doPaciente(id));
+        }
         boolean podeAbrir = sessao.tem(Papel.TERAPEUTA);
         model.addAttribute("terapias", historicoTerapias(id, podeAbrir));
         model.addAttribute("constelacoes", historicoConstelacoes(id, podeAbrir));
@@ -240,10 +250,41 @@ public class PacienteController {
                          @RequestParam(required = false) Long terapeutaId,
                          @RequestParam(required = false) String obs,
                          @RequestParam(required = false) StatusPaciente status,
+                         @RequestParam(required = false) MetodoPagamento metodoPagamento,
+                         @RequestParam(required = false) String valorSessao,
                          RedirectAttributes ra) {
-        Paciente p = service.salvar(id, nome, cpf, telefone, email, nascimento, terapeutaId, obs, status);
+        Paciente p = service.salvar(id, nome, cpf, telefone, email, nascimento, terapeutaId, obs, status,
+                metodoPagamento, valorSessao);
         ra.addFlashAttribute("ok", "Paciente registrado com sigilo.");
         return "redirect:/pacientes/" + p.getId();
+    }
+
+    @PostMapping("/{id}/cobrancas")
+    public String gerarCobranca(@PathVariable Long id,
+                                @RequestParam String valor,
+                                @RequestParam int parcelas,
+                                @RequestParam(required = false) String descricao,
+                                RedirectAttributes ra) {
+        var c = cobrancas.gerar(id, null, valor, parcelas, descricao);
+        ra.addFlashAttribute("ok", "Cobrança no cartão gerada. Envie o link de pagamento ao paciente.");
+        ra.addFlashAttribute("linkCobranca", cobrancas.urlPublica(c.getToken()));
+        return "redirect:/pacientes/" + id;
+    }
+
+    @PostMapping("/{id}/cobrancas/{cobrancaId}/confirmar")
+    public String confirmarCobranca(@PathVariable Long id, @PathVariable Long cobrancaId, RedirectAttributes ra) {
+        service.visivel(id);
+        cobrancas.confirmar(cobrancaId);
+        ra.addFlashAttribute("ok", "Pagamento no cartão confirmado.");
+        return "redirect:/pacientes/" + id;
+    }
+
+    @PostMapping("/{id}/cobrancas/{cobrancaId}/cancelar")
+    public String cancelarCobranca(@PathVariable Long id, @PathVariable Long cobrancaId, RedirectAttributes ra) {
+        service.visivel(id);
+        cobrancas.cancelar(cobrancaId);
+        ra.addFlashAttribute("ok", "Cobrança cancelada.");
+        return "redirect:/pacientes/" + id;
     }
 
     @PostMapping("/{id}/excluir")

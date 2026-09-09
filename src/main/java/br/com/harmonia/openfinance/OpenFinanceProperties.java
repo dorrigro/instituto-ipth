@@ -8,6 +8,7 @@ public class OpenFinanceProperties {
     private boolean enabled = true;
     private String provider = "sandbox";
     private long pollMs = 15000;
+    private String redirectUri = "http://127.0.0.1:8080/financeiro/open-finance/retorno";
     private final Pluggy pluggy = new Pluggy();
 
     public boolean isEnabled() {
@@ -32,6 +33,16 @@ public class OpenFinanceProperties {
 
     public void setPollMs(long pollMs) {
         this.pollMs = pollMs;
+    }
+
+    public String getRedirectUri() {
+        return redirectUri == null || redirectUri.isBlank()
+                ? "http://127.0.0.1:8080/financeiro/open-finance/retorno"
+                : redirectUri;
+    }
+
+    public void setRedirectUri(String redirectUri) {
+        this.redirectUri = redirectUri;
     }
 
     public Pluggy getPluggy() {

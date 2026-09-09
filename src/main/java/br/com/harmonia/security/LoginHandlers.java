@@ -1,5 +1,6 @@
 package br.com.harmonia.security;
 
+import br.com.harmonia.domain.Papel;
 import br.com.harmonia.domain.Usuario;
 import br.com.harmonia.repo.UsuarioRepository;
 import br.com.harmonia.service.AuditoriaService;
@@ -36,6 +37,11 @@ public class LoginHandlers implements AuthenticationSuccessHandler, Authenticati
             usuarios.save(u);
             auditoria.registrar(u, "LOGIN", "USUARIO", String.valueOf(u.getId()), ip(request), "acesso");
         });
+        var u = usuarios.findByLogin(login).orElse(null);
+        if (u != null && u.getPapel() == Papel.FINANCEIRO) {
+            response.sendRedirect("/financeiro");
+            return;
+        }
         response.sendRedirect("/painel");
     }
 

@@ -42,7 +42,11 @@ public class PluggyOpenFinanceCliente implements OpenFinanceCliente {
     public String tokenConexao(String referenciaUsuario) {
         garantirCredenciais();
         Map<String, Object> n = post("/connect_token",
-                "{\"options\":{\"clientUserId\":\"" + escapar(referenciaUsuario) + "\",\"avoidDuplicates\":true}}");
+                "{\"options\":{"
+                        + "\"clientUserId\":\"" + escapar(referenciaUsuario) + "\","
+                        + "\"avoidDuplicates\":true,"
+                        + "\"products\":[\"ACCOUNTS\",\"CREDIT_CARDS\",\"TRANSACTIONS\",\"IDENTITY\"]"
+                        + "}}");
         String token = texto(n, "accessToken", "connectToken");
         if (token == null) {
             throw new NegocioException("A API Open Finance não devolveu o token de consentimento.");

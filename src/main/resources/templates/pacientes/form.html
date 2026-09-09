@@ -28,11 +28,23 @@
                            th:value="${item != null} ? ${item.nascimento} : ''"/>
                 </label>
                 <label>Terapeuta de referência
-                    <select name="terapeutaId" th:required="${item == null}">
+                    <select name="terapeutaId" required>
                         <option value="">Selecione</option>
                         <option th:each="t : ${terapeutas}" th:value="${t.id}" th:text="${t.nomeCompleto}"
                                 th:selected="${item != null and item.terapeuta != null and item.terapeuta.id == t.id}"></option>
                     </select>
+                </label>
+                <label>Tipo de pagamento
+                    <select name="metodoPagamento" required>
+                        <option value="">Selecione</option>
+                        <option th:each="m : ${metodosRecepcao}" th:value="${m}" th:text="${m.rotulo}"
+                                th:selected="${item != null and item.metodoPagamento == m}"></option>
+                    </select>
+                </label>
+                <label>Valor do pagamento
+                    <input name="valorSessao" inputmode="decimal" autocomplete="off" required
+                           placeholder="0,00" data-valor-mask
+                           th:value="${item != null} ? ${item.valorSessaoCampo} : '0,00'"/>
                 </label>
                 <label>Status
                     <select name="status" required>
@@ -41,6 +53,7 @@
                     </select>
                 </label>
             </div>
+            <p class="hint">Pix, cartão ou dinheiro. O valor é copiado para as novas sessões da agenda.</p>
             <label>Observação da recepção (não é prontuário)
                 <textarea name="obs" maxlength="500" rows="3" th:required="${item == null}"
                           th:text="${item != null} ? ${item.observacaoRecepcao} : ''"></textarea>
@@ -59,6 +72,58 @@
         <div th:if="${item != null and !podeEditar}">
             <p><strong th:text="${item.nomeCompleto}">Nome</strong></p>
         </div>
+    </article>
+    <article class="card form-card" th:if="${item != null and podeEditar}">
+        <header class="card-h">
+            <h2>Cobrança no cartão</h2>
+        </header>
+        <p class="hint">Gera um link de parcelamento na web para o paciente. O cartão é digitado só no checkout da operadora — a clínica não armazena número de cartão.</p>
+        <p class="flash ok" th:if="${linkCobranca}">Link: <span class="mono" th:text="${linkCobranca}">url</span></p>
+        <form th:action="@{/pacientes/{id}/cobrancas(id=${item.id})}" method="post" class="grid two">
+            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <label>Valor
+                <input name="valor" inputmode="decimal" required placeholder="0,00" data-valor-mask
+                       th:value="${item.valorSessaoCampo}"/>
+            </label>
+            <label>Parcelas
+                <select name="parcelas" required>
+                    <option th:each="n : ${#numbers.sequence(1,12)}" th:value="${n}" th:text="${n} + 'x'"
+                            th:selected="${n == 1}"></option>
+                </select>
+            </label>
+            <label class="wide">Descrição
+                <input name="descricao" maxlength="240" placeholder="Sessão clínica"/>
+            </label>
+            <div class="actions"><button class="btn" type="submit">Gerar cobrança</button></div>
+        </form>
+        <table class="tbl" th:if="${cobrancas != null and !cobrancas.isEmpty()}">
+            <thead>
+            <tr><th>Quando</th><th>Valor</th><th>Parcelas</th><th>Status</th><th>Link</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${cobrancas}">
+                <td th:text="${c.criadoLocal != null} ? ${#temporals.format(c.criadoLocal, 'dd/MM/yyyy HH:mm')} : '—'">data</td>
+                <td class="mono" th:text="${c.valorFormatado}">R$ 0,00</td>
+                <td th:text="${c.parcelaFormatada}">1x</td>
+                <td><span class="pill" th:classappend="${#strings.toLowerCase(c.status)}" th:text="${c.status.rotulo}">Pendente</span></td>
+                <td>
+                    <button class="btn ghost sm" type="button" th:attr="data-copy=@{/pagar/{t}(t=${c.token})}">Copiar link</button>
+                </td>
+                <td class="row-actions">
+                    <form th:if="${isFin and c.status.name() == 'PENDENTE'}"
+                          th:action="@{/pacientes/{id}/cobrancas/{cid}/confirmar(id=${item.id}, cid=${c.id})}" method="post" class="mini">
+                        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button class="btn sm" type="submit">Confirmar pagamento</button>
+                    </form>
+                    <form th:if="${c.status.name() == 'PENDENTE'}"
+                          th:action="@{/pacientes/{id}/cobrancas/{cid}/cancelar(id=${item.id}, cid=${c.id})}" method="post" class="mini">
+                        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button class="btn ghost sm risco" type="submit">Cancelar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
     </article>
     <article class="card resumo-folha" th:if="${item != null}">
         <header class="card-h">
@@ -80,6 +145,11 @@
             <p th:if="${item.terapeuta != null}">
                 Terapeuta de referência:
                 <strong th:text="${item.terapeuta.nomeCompleto}">Terapeuta</strong>
+            </p>
+            <p>
+                Pagamento:
+                <strong th:text="${item.metodoPagamento != null} ? ${item.metodoPagamento.rotulo} : '—'">Pix</strong>
+                <span th:text="' · ' + ${item.valorSessaoFormatado}">R$ 0,00</span>
             </p>
             <h3>Observação da recepção</h3>
             <p class="resumo-obs" th:if="${item.observacaoRecepcao != null and !#strings.isEmpty(item.observacaoRecepcao)}"

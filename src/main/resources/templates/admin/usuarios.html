@@ -9,8 +9,13 @@
             <label>Login
                 <input name="login" required maxlength="64" pattern="[a-z0-9._-]{3,64}" autocomplete="off"/>
             </label>
-            <label>Senha inicial
-                <input type="password" name="senha" required minlength="8" maxlength="80" autocomplete="new-password"/>
+            <label class="nova-senha">Senha inicial
+                <input type="password" name="senha" data-senha-nova required minlength="8" maxlength="80" autocomplete="new-password" placeholder=" "/>
+                <span class="senha-regra">Mínimo de 8 caracteres, com maiúscula, minúscula, número e símbolo.</span>
+            </label>
+            <label class="confirma-senha">Confirmar senha
+                <input type="password" name="confirmacao" data-senha-confirma required minlength="8" maxlength="80" autocomplete="new-password"/>
+                <span class="senha-regra">A confirmação deve ser idêntica à nova senha.</span>
             </label>
             <label>Nome
                 <input name="nome" required maxlength="160"/>
@@ -18,7 +23,7 @@
             <label>E-mail
                 <input name="email" maxlength="180"/>
             </label>
-            <label>Papel
+            <label>Tipo de conta
                 <select name="papel">
                     <option th:each="p : ${papeis}" th:value="${p}" th:text="${p}"></option>
                 </select>
@@ -30,13 +35,20 @@
     <article class="card">
         <table class="tbl">
             <thead>
-            <tr><th>Nome</th><th>Login</th><th>Papel</th><th>Ativo</th><th></th></tr>
+            <tr><th>Nome</th><th>Login</th><th>Tipo de conta</th><th>Ativo</th><th></th></tr>
             </thead>
             <tbody>
             <tr th:each="u : ${itens}">
                 <td th:text="${u.nomeCompleto}">Nome</td>
                 <td class="mono" th:text="${u.login}">login</td>
-                <td th:text="${u.papel}">ADMIN</td>
+                <td>
+                    <form class="mini" th:action="@{/admin/usuarios/{id}/papel(id=${u.id})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <select name="papel" onchange="this.form.submit()">
+                            <option th:each="p : ${papeis}" th:value="${p}" th:text="${p}" th:selected="${u.papel == p}"></option>
+                        </select>
+                    </form>
+                </td>
                 <td th:text="${u.ativo} ? 'sim' : 'não'">sim</td>
                 <td>
                     <div class="row-actions wrap">
@@ -51,8 +63,8 @@
                     <form class="mini senha-admin" th:action="@{/admin/usuarios/{id}/senha(id=${u.id})}" method="post" autocomplete="off">
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                         <input type="password" name="atual" required maxlength="80" placeholder="Senha atual" autocomplete="current-password"/>
-                        <input type="password" name="nova" required minlength="8" maxlength="80" placeholder="Nova senha" autocomplete="new-password"/>
-                        <input type="password" name="confirmacao" required minlength="8" maxlength="80" placeholder="Confirmar nova senha" autocomplete="new-password"/>
+                        <input type="password" name="nova" data-senha-nova required minlength="8" maxlength="80" placeholder="Nova senha" autocomplete="new-password"/>
+                        <input type="password" name="confirmacao" data-senha-confirma required minlength="8" maxlength="80" placeholder="Confirmar nova senha" autocomplete="new-password"/>
                         <button class="btn ghost sm" type="submit">Alterar senha</button>
                     </form>
                     <form class="mini" th:if="${eu == null or eu.id != u.id}" th:action="@{/admin/usuarios/{id}/excluir(id=${u.id})}" method="post">

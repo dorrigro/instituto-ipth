@@ -51,20 +51,21 @@ public final class ExtratoArquivos {
     }
 
     public static byte[] xlsx(ExtratoBancario e) {
+        String fill = br.com.harmonia.openfinance.BancoMarca.corArgb(e.getConta().getBanco());
         StringBuilder linhas = new StringBuilder();
         int r = 1;
-        r = celulas(linhas, r, "Instituto Centro Terapêutico IPTH");
-        r = celulas(linhas, r, "Extrato bancário");
-        r = celulas(linhas, r, "Conta", e.getConta().getNome());
-        r = celulas(linhas, r, "Banco", nz(e.getConta().getBanco()));
-        r = celulas(linhas, r, "Agência", e.getConta().getAgenciaExibicao());
-        r = celulas(linhas, r, "Conta (3 últimos dígitos)", e.getConta().getContaMascarada());
-        r = celulas(linhas, r, "Período", e.getPeriodoTxt());
+        r = celulas(linhas, r, 1, "Instituto Centro Terapêutico IPTH");
+        r = celulas(linhas, r, 1, "Extrato bancário · " + nz(e.getConta().getBanco()));
+        r = celulas(linhas, r, 0, "Conta", e.getConta().getNome());
+        r = celulas(linhas, r, 0, "Banco", nz(e.getConta().getBanco()));
+        r = celulas(linhas, r, 0, "Agência", e.getConta().getAgenciaExibicao());
+        r = celulas(linhas, r, 0, "Conta (3 últimos dígitos)", e.getConta().getContaMascarada());
+        r = celulas(linhas, r, 0, "Período", e.getPeriodoTxt());
         r++;
-        r = celulas(linhas, r, "Quando", "Movimento", "Origem", "Descrição", "Paciente", "Valor",
+        r = celulas(linhas, r, 1, "Quando", "Movimento", "Origem", "Descrição", "Paciente", "Valor",
                 "Método", "Status", "Agência", "Conta");
         for (Lancamento l : e.getItens()) {
-            r = celulas(linhas, r,
+            r = celulas(linhas, r, 0,
                     l.getCriadoLocal() == null ? "" : QUANDO.format(l.getCriadoLocal()),
                     l.getTipo().getRotulo(),
                     l.getOrigem() == null ? "" : l.getOrigem().getRotulo(),
@@ -77,12 +78,30 @@ public final class ExtratoArquivos {
                     e.getConta().getContaMascarada());
         }
         r++;
-        r = celulas(linhas, r, "Entrada", e.getEntraTxt());
-        r = celulas(linhas, r, "Retirada", e.getSaiTxt());
-        celulas(linhas, r, "Saldo do período", e.getSaldoTxt());
+        r = celulas(linhas, r, 1, "Entrada", e.getEntraTxt());
+        r = celulas(linhas, r, 1, "Retirada", e.getSaiTxt());
+        celulas(linhas, r, 1, "Saldo do período", e.getSaldoTxt());
         String sheet = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
                 + "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">"
                 + "<sheetData>" + linhas + "</sheetData></worksheet>";
+        String styles = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                + "<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">"
+                + "<fonts count=\"2\">"
+                + "<font><sz val=\"11\"/><name val=\"Calibri\"/></font>"
+                + "<font><b/><sz val=\"11\"/><color rgb=\"FFFFFFFF\"/><name val=\"Calibri\"/></font>"
+                + "</fonts>"
+                + "<fills count=\"3\">"
+                + "<fill><patternFill patternType=\"none\"/></fill>"
+                + "<fill><patternFill patternType=\"gray125\"/></fill>"
+                + "<fill><patternFill patternType=\"solid\"><fgColor rgb=\"" + fill + "\"/><bgColor indexed=\"64\"/></patternFill></fill>"
+                + "</fills>"
+                + "<borders count=\"1\"><border/></borders>"
+                + "<cellStyleXfs count=\"1\"><xf fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>"
+                + "<cellXfs count=\"2\">"
+                + "<xf fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>"
+                + "<xf fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\"/>"
+                + "</cellXfs>"
+                + "</styleSheet>";
         try {
             ByteArrayOutputStream bos = new ByteArrayOutputStream();
             try (ZipOutputStream zip = new ZipOutputStream(bos, StandardCharsets.UTF_8)) {
@@ -93,6 +112,7 @@ public final class ExtratoArquivos {
                                 + "<Default Extension=\"xml\" ContentType=\"application/xml\"/>"
                                 + "<Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/>"
                                 + "<Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>"
+                                + "<Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>"
                                 + "</Types>");
                 put(zip, "_rels/.rels",
                         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
@@ -108,7 +128,9 @@ public final class ExtratoArquivos {
                         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
                                 + "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
                                 + "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet1.xml\"/>"
+                                + "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/>"
                                 + "</Relationships>");
+                put(zip, "xl/styles.xml", styles);
                 put(zip, "xl/worksheets/sheet1.xml", sheet);
             }
             return bos.toByteArray();
@@ -135,10 +157,14 @@ public final class ExtratoArquivos {
         return s;
     }
 
-    private static int celulas(StringBuilder xml, int row, String... vals) {
+    private static int celulas(StringBuilder xml, int row, int estilo, String... vals) {
         xml.append("<row r=\"").append(row).append("\">");
         for (int i = 0; i < vals.length; i++) {
-            xml.append("<c r=\"").append(col(i)).append(row).append("\" t=\"inlineStr\"><is><t xml:space=\"preserve\">")
+            xml.append("<c r=\"").append(col(i)).append(row).append("\"");
+            if (estilo > 0) {
+                xml.append(" s=\"").append(estilo).append("\"");
+            }
+            xml.append(" t=\"inlineStr\"><is><t xml:space=\"preserve\">")
                     .append(xmlEsc(vals[i])).append("</t></is></c>");
         }
         xml.append("</row>");

@@ -40,7 +40,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         String path = request.getRequestURI();
-        if ("/financeiro/totais".equals(path)) {
+        if ("/financeiro/totais".equals(path) || "/api/cobrancas/notificacao".equals(path)) {
             chain.doFilter(request, response);
             return;
         }

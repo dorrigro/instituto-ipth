@@ -74,6 +74,9 @@ public class AgendaService {
         if (fim == null || inicio == null || !fim.isAfter(inicio)) {
             throw new NegocioException("Horário inválido.");
         }
+        if (terapeutaId == null) {
+            throw new NegocioException("Selecione o terapeuta da sessão.");
+        }
         Paciente p = pacientes.visivel(pacienteId);
         Usuario t = usuarios.findById(terapeutaId).orElseThrow(RecursoNaoEncontrado::new);
         if (t.getPapel() != Papel.TERAPEUTA || !t.isAtivo()) {
@@ -89,6 +92,12 @@ public class AgendaService {
         s.setFim(fim);
         s.setTipo(tipo == null || tipo.isBlank() ? "INDIVIDUAL" : tipo.strip());
         s.setStatus(StatusSessao.AGENDADA);
+        if (p.getValorSessaoCentavos() > 0) {
+            s.setValorCentavos(p.getValorSessaoCentavos());
+        }
+        if (p.getMetodoPagamento() != null) {
+            s.setMetodo(p.getMetodoPagamento());
+        }
         s.setCriadoPor(sessao.obrigatorio());
         repo.save(s);
         auditoria.registrar(sessao.obrigatorio(), "AGENDAR", "SESSAO", String.valueOf(s.getId()), sessao.ip(), p.getNomeCompleto());

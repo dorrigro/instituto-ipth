@@ -48,6 +48,9 @@ public class PainelController {
     @GetMapping("/painel")
     public String painel(Model model) {
         var eu = sessao.obrigatorio();
+        if (eu.getPapel() == Papel.FINANCEIRO) {
+            return "redirect:/financeiro";
+        }
         LocalDate hoje = LocalDate.now(ZoneId.of("America/Sao_Paulo"));
         var doDia = agenda.doDia(hoje);
         model.addAttribute("hoje", hoje);

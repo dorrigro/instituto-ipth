@@ -38,11 +38,12 @@ public class AdminController {
     @PostMapping("/usuarios")
     public String criar(@RequestParam String login,
                         @RequestParam String senha,
+                        @RequestParam String confirmacao,
                         @RequestParam String nome,
                         @RequestParam(required = false) String email,
                         @RequestParam Papel papel,
                         RedirectAttributes ra) {
-        usuarios.criar(login, senha, nome, email, papel);
+        usuarios.criar(login, senha, confirmacao, nome, email, papel);
         ra.addFlashAttribute("ok", "Usuário criado.");
         return "redirect:/admin/usuarios";
     }
@@ -57,6 +58,13 @@ public class AdminController {
                             RedirectAttributes ra) {
         usuarios.atualizar(id, nome, email, papel, ativo, senha);
         ra.addFlashAttribute("ok", "Usuário atualizado.");
+        return "redirect:/admin/usuarios";
+    }
+
+    @PostMapping("/usuarios/{id}/papel")
+    public String papel(@PathVariable Long id, @RequestParam Papel papel, RedirectAttributes ra) {
+        usuarios.atualizarPapel(id, papel);
+        ra.addFlashAttribute("ok", "Tipo de conta atualizado.");
         return "redirect:/admin/usuarios";
     }
 

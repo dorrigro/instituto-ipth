@@ -46,4 +46,6 @@ public interface LancamentoRepository extends JpaRepository<Lancamento, Long> {
     List<Lancamento> findByContaId(Long contaId);
 
     List<Lancamento> findByCriadoPorId(Long criadoPorId);
+
+    void deleteByContaIdAndOrigem(Long contaId, br.com.harmonia.domain.OrigemLancamento origem);
 }

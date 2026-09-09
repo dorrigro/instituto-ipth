@@ -6,21 +6,21 @@
     <meta name="robots" content="noindex,nofollow,noarchive"/>
     <meta name="referrer" content="no-referrer"/>
     <title th:text="${titulo != null} ? ${titulo} + ' · IPTH' : 'Instituto Centro Terapêutico IPTH'">Instituto Centro Terapêutico IPTH</title>
-    <link rel="stylesheet" th:href="@{/css/app.css(v=15)}"/>
+    <link rel="stylesheet" th:href="@{/css/app.css(v=28)}"/>
 </head>
 <body th:class="${temaRail}">
 <div class="shell" th:classappend="${temaRail}">
     <aside class="rail" th:classappend="${temaRail}">
         <div class="brand">
-            <a class="brand-logo" th:href="@{/painel}">
+            <a class="brand-logo" th:href="${podePainel} ? @{/painel} : @{/financeiro}">
                 <img th:src="@{${logoRail}(v=4)}" alt="IPTH Centro Psicoterapêutico Integrado"/>
             </a>
         </div>
         <nav>
-            <a th:href="@{/painel}" th:classappend="${titulo == 'Painel'} ? ' on'">Painel</a>
+            <a th:if="${podePainel}" th:href="@{/painel}" th:classappend="${titulo == 'Painel'} ? ' on'">Painel</a>
             <a th:if="${podePacientes}" th:href="@{/pacientes}" th:classappend="${titulo == 'Pacientes' or titulo == 'Novo paciente' or titulo == 'Paciente' or titulo == 'Fichas' or titulo == 'Fichas da sessão'} ? ' on'">Pacientes</a>
-            <a th:href="@{/agenda}" th:classappend="${titulo == 'Agenda'} ? ' on'">Agenda</a>
-            <a th:if="${isFin}" th:href="@{/financeiro}" th:classappend="${titulo == 'Financeiro'} ? ' on'">Financeiro</a>
+            <a th:if="${podeAgenda}" th:href="@{/agenda}" th:classappend="${titulo == 'Agenda'} ? ' on'">Agenda</a>
+            <a th:if="${isFin}" th:href="@{/financeiro}" th:classappend="${titulo == 'Financeiro' or titulo == 'Sessões dos terapeutas'} ? ' on'">Financeiro</a>
             <a th:if="${isAdmin}" th:href="@{/admin/usuarios}" th:classappend="${titulo == 'Equipe'} ? ' on'">Equipe</a>
             <a th:if="${isAdmin}" th:href="@{/admin/auditoria}" th:classappend="${titulo == 'Auditoria'} ? ' on'">Auditoria</a>
             <a th:if="${isAdmin}" th:href="@{/admin/clinica}" th:classappend="${titulo == 'Instituição'} ? ' on'">Instituição</a>
@@ -38,10 +38,52 @@
                 <p class="kicker" th:text="${papel}">ADMIN</p>
                 <h1 th:text="${titulo}">Painel</h1>
             </div>
-            <a class="who" th:if="${eu != null}" th:href="@{/conta}">
-                <span th:text="${eu.nomeCompleto}">Nome</span>
-                <small th:text="${eu.login}">login</small>
-            </a>
+            <div class="top-tools" th:if="${eu != null}">
+                <details class="bell">
+                    <summary class="bell-sum" title="Notificações">
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5"/>
+                            <path d="M9 17a3 3 0 0 0 6 0"/>
+                        </svg>
+                        <span class="bell-n" th:if="${avisosQtd != null and avisosQtd > 0}" th:text="${avisosQtd > 9} ? '9+' : ${avisosQtd}">0</span>
+                        <span class="sr-only">Notificações</span>
+                    </summary>
+                    <div class="bell-pop">
+                        <p class="bell-h">Notificações</p>
+                        <p class="hint" th:if="${avisos == null or #lists.isEmpty(avisos)}">Nada no momento. Ajuste o que aparece em Minha conta.</p>
+                        <a class="bell-item" th:each="n : ${avisos}" th:href="${n.href}">
+                            <em th:text="${n.tipo}">Tipo</em>
+                            <strong th:text="${n.titulo}">Paciente</strong>
+                            <small th:text="${n.detalhe}">Detalhe</small>
+                        </a>
+                        <a class="bell-pref" th:href="@{/conta}">Preferências</a>
+                    </div>
+                </details>
+                <div class="tema-dots" title="Tema da lateral">
+                    <form th:action="@{/conta/tema}" method="post">
+                        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="hidden" name="tema" value="AZUL"/>
+                        <input type="hidden" name="voltar" th:value="${voltarPara}"/>
+                        <button class="tema-dot tema-dot-azul" type="submit" title="Azul" th:classappend="${eu.tema.name() == 'AZUL'} ? ' on'"></button>
+                    </form>
+                    <form th:action="@{/conta/tema}" method="post">
+                        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="hidden" name="tema" value="VERDE"/>
+                        <input type="hidden" name="voltar" th:value="${voltarPara}"/>
+                        <button class="tema-dot tema-dot-verde" type="submit" title="Verde" th:classappend="${eu.tema.name() == 'VERDE'} ? ' on'"></button>
+                    </form>
+                    <form th:action="@{/conta/tema}" method="post">
+                        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="hidden" name="tema" value="LILAS"/>
+                        <input type="hidden" name="voltar" th:value="${voltarPara}"/>
+                        <button class="tema-dot tema-dot-lilas" type="submit" title="Lilás" th:classappend="${eu.tema.name() == 'LILAS'} ? ' on'"></button>
+                    </form>
+                </div>
+                <a class="who" th:href="@{/conta}">
+                    <span th:text="${eu.nomeCompleto}">Nome</span>
+                    <small th:text="${eu.login}">login</small>
+                </a>
+            </div>
         </header>
         <div class="flash ok" th:if="${ok}" th:text="${ok}"></div>
         <div class="flash bad" th:if="${erro}" th:text="${erro}"></div>
@@ -50,6 +92,6 @@
         </div>
     </main>
 </div>
-    <script th:src="@{/js/app.js(v=7)}"></script>
+    <script th:src="@{/js/app.js(v=15)}"></script>
 </body>
 </html>

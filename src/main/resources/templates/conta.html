@@ -7,7 +7,7 @@
             <header class="card-h"><h2>Identidade</h2></header>
             <dl class="meta">
                 <div><dt>Login</dt><dd class="mono" th:text="${conta.login}">login</dd></div>
-                <div><dt>Papel</dt><dd th:text="${conta.papel}">ADMIN</dd></div>
+                <div><dt>Tipo de conta</dt><dd th:text="${conta.papel}">ADMIN</dd></div>
                 <div><dt>Status</dt><dd th:text="${conta.ativo} ? 'Ativa' : 'Desativada'">Ativa</dd></div>
                 <div>
                     <dt>Último acesso</dt>
@@ -18,13 +18,12 @@
                     <dd th:text="${conta.criadoLocal != null} ? ${#temporals.format(conta.criadoLocal, 'dd/MM/yyyy')} : '—'">—</dd>
                 </div>
             </dl>
-            <p class="hint">O login e o papel só podem ser alterados pela administração.</p>
         </article>
         <article class="card form-card">
             <header class="card-h"><h2>Perfil</h2></header>
             <form th:action="@{/conta/perfil}" method="post">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                <label>Nome completo
+                <label th:if="${isAdmin}">Nome completo
                     <input name="nome" required maxlength="160" th:value="${conta.nomeCompleto}"/>
                 </label>
                 <label>E-mail
@@ -33,45 +32,32 @@
                 <label>Telefone
                     <input name="telefone" maxlength="40" th:value="${conta.telefone}" placeholder="(11) 00000-0000"/>
                 </label>
-                <label>Especialidade ou área
-                    <input name="especialidade" maxlength="80" th:value="${conta.especialidade}" placeholder="Ex.: TCC, psicanálise"/>
-                </label>
                 <button class="btn" type="submit">Salvar perfil</button>
             </form>
         </article>
     </div>
-    <article class="card">
-        <header class="card-h"><h2>Visual da lateral</h2></header>
-        <p class="hint">Escolha a cor da barra esquerda e a logo. A alteração vale só para a sua conta.</p>
-        <div class="temas">
-            <form th:action="@{/conta/tema}" method="post">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                <input type="hidden" name="tema" value="AZUL"/>
-                <button class="tema-opt" type="submit" th:classappend="${conta.tema.name() == 'AZUL'} ? ' on'">
-                    <span class="tema-preview tema-preview-azul"></span>
-                    <strong>Azul e logo branca</strong>
-                    <small>Lateral #413BB2 · página branca</small>
-                </button>
-            </form>
-            <form th:action="@{/conta/tema}" method="post">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                <input type="hidden" name="tema" value="VERDE"/>
-                <button class="tema-opt" type="submit" th:classappend="${conta.tema.name() == 'VERDE'} ? ' on'">
-                    <span class="tema-preview tema-preview-verde"></span>
-                    <strong>Verde e logo bege</strong>
-                    <small>Lateral verde-floresta · página #8FBC8F</small>
-                </button>
-            </form>
-            <form th:action="@{/conta/tema}" method="post">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                <input type="hidden" name="tema" value="LILAS"/>
-                <button class="tema-opt" type="submit" th:classappend="${conta.tema.name() == 'LILAS'} ? ' on'">
-                    <span class="tema-preview tema-preview-lilas"></span>
-                    <strong>Lilás e logo azul</strong>
-                    <small>Lateral #B8B7E8</small>
-                </button>
-            </form>
-        </div>
+    <article class="card form-card">
+        <header class="card-h"><h2>Configurações de Notificações</h2></header>
+        <form th:action="@{/conta/notificacoes}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <label class="check">
+                <input type="checkbox" name="ativas" value="true" th:checked="${conta.notificacoesAtivas}"/>
+                Habilitar notificações
+            </label>
+            <label class="check">
+                <input type="checkbox" name="terapia" value="true" th:checked="${conta.notifTerapia}"/>
+                Terapias do dia
+            </label>
+            <label class="check" th:unless="${isTer}">
+                <input type="checkbox" name="financeiro" value="true" th:checked="${conta.notifFinanceiro}"/>
+                Checagem financeira (sessões sem pagamento conferido)
+            </label>
+            <label class="check">
+                <input type="checkbox" name="recepcao" value="true" th:checked="${conta.notifRecepcao}"/>
+                Pacientes para confirmar (1 dia de antecedência)
+            </label>
+            <button class="btn" type="submit">Salvar notificações</button>
+        </form>
     </article>
     <article class="card form-card">
         <header class="card-h"><h2>Senha</h2></header>
@@ -81,15 +67,16 @@
                 <input type="password" name="atual" required maxlength="80" autocomplete="current-password"/>
             </label>
             <span></span>
-            <label>Nova senha
-                <input type="password" name="nova" required minlength="8" maxlength="80" autocomplete="new-password"/>
+            <label class="nova-senha">Nova senha
+                <input type="password" name="nova" data-senha-nova required minlength="8" maxlength="80" autocomplete="new-password" placeholder=" "/>
+                <span class="senha-regra">Mínimo de 8 caracteres, com maiúscula, minúscula, número e símbolo.</span>
             </label>
-            <label>Confirmar nova senha
-                <input type="password" name="confirmacao" required minlength="8" maxlength="80" autocomplete="new-password"/>
+            <label class="confirma-senha">Confirmar nova senha
+                <input type="password" name="confirmacao" data-senha-confirma required minlength="8" maxlength="80" autocomplete="new-password"/>
+                <span class="senha-regra">A confirmação deve ser idêntica à nova senha.</span>
             </label>
             <div class="actions"><button class="btn" type="submit">Alterar senha</button></div>
         </form>
-        <p class="hint">Mínimo de 8 caracteres, com maiúscula, minúscula, número e símbolo.</p>
     </article>
 </section>
 </body>

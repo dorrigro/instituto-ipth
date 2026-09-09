@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::section})}">
+<body>
+<section>
+    <p class="hint">Os bancos da lista estão no
+        <a href="https://openfinancebrasil.atlassian.net/wiki/spaces/OF/pages/941820454" target="_blank" rel="noopener">Diretório Open Finance Brasil</a>.
+        Login e extrato reais exigem a clínica como receptora no Diretório. Sem isso o banco responde <strong>400 Invalid client_id</strong> — e não inventamos movimento no lugar.</p>
+    <p class="hint" th:if="${diretorioOk}">Lista conferida em /participants.</p>
+    <p class="hint" th:unless="${diretorioOk}">O Diretório ainda está sendo lido. A lista abaixo já cobre as transmissoras de contas mais usadas.</p>
+
+    <article class="card of-jornada">
+        <h2>O que a clínica pediria</h2>
+        <p><strong>Finalidade:</strong> conciliar o caixa com saldo e extrato (APIs DC).</p>
+        <p><strong>Prazo:</strong> até 12 meses, cancelável no banco.</p>
+        <ul class="of-perms">
+            <li th:each="p : ${permissoes}">
+                <strong th:text="${p.nome}">Saldo</strong>
+                <code th:text="${p.permission}">ACCOUNTS_BALANCES_READ</code>
+            </li>
+        </ul>
+    </article>
+
+    <h2>Instituição</h2>
+    <div class="of-bancos">
+        <form th:each="b : ${bancos}" th:action="@{/financeiro/open-finance/iniciar}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <input type="hidden" name="contaId" th:value="${contaId}"/>
+            <input type="hidden" name="banco" th:value="${b.id}"/>
+            <button class="of-banco" type="submit" th:style="|border-left:4px solid ${b.cor}|">
+                <img th:src="@{/img/bancos/{id}.svg(id=${b.id})}" width="28" height="28" th:alt="${b.nome}"/>
+                <span>
+                    <strong th:text="${b.nome}">Banco</strong>
+                    <small th:if="${diretorioOk}">Diretório Open Finance Brasil</small>
+                </span>
+            </button>
+        </form>
+    </div>
+    <p><a class="btn ghost" th:href="@{/financeiro}">Cancelar</a></p>
+</section>
+</body>
+</html>

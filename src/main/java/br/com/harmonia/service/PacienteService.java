@@ -4,7 +4,9 @@ import br.com.harmonia.domain.Paciente;
 import br.com.harmonia.domain.Papel;
 import br.com.harmonia.domain.StatusPaciente;
 import br.com.harmonia.domain.Usuario;
+import br.com.harmonia.domain.MetodoPagamento;
 import br.com.harmonia.domain.Sessao;
+import br.com.harmonia.repo.CobrancaRepository;
 import br.com.harmonia.repo.ConstelacaoRepository;
 import br.com.harmonia.repo.LancamentoRepository;
 import br.com.harmonia.repo.PacienteRepository;
@@ -29,6 +31,7 @@ public class PacienteService {
     private final ProntuarioRepository prontuarios;
     private final ConstelacaoRepository constelacoes;
     private final LancamentoRepository lancamentos;
+    private final CobrancaRepository cobrancas;
     private final CofreClinico cofre;
     private final SessaoAtual sessao;
     private final AuditoriaService auditoria;
@@ -36,14 +39,15 @@ public class PacienteService {
 
     public PacienteService(PacienteRepository repo, UsuarioRepository usuarios, SessaoRepository sessoes,
                            ProntuarioRepository prontuarios, ConstelacaoRepository constelacoes,
-                           LancamentoRepository lancamentos, CofreClinico cofre, SessaoAtual sessao,
-                           AuditoriaService auditoria, FichaPacienteService fichasPaciente) {
+                           LancamentoRepository lancamentos, CobrancaRepository cobrancas, CofreClinico cofre,
+                           SessaoAtual sessao, AuditoriaService auditoria, FichaPacienteService fichasPaciente) {
         this.repo = repo;
         this.usuarios = usuarios;
         this.sessoes = sessoes;
         this.prontuarios = prontuarios;
         this.constelacoes = constelacoes;
         this.lancamentos = lancamentos;
+        this.cobrancas = cobrancas;
         this.cofre = cofre;
         this.sessao = sessao;
         this.auditoria = auditoria;
@@ -69,7 +73,8 @@ public class PacienteService {
 
     @Transactional
     public Paciente salvar(Long id, String nome, String cpf, String telefone, String email,
-                           LocalDate nascimento, Long terapeutaId, String obs, StatusPaciente status) {
+                           LocalDate nascimento, Long terapeutaId, String obs, StatusPaciente status,
+                           MetodoPagamento metodoPagamento, String valorSessao) {
         if (!sessao.umDe(Papel.ADMIN, Papel.RECEPCAO)) {
             throw new AcessoNegado();
         }
@@ -82,14 +87,25 @@ public class PacienteService {
         if (dig.length() != 11) {
             throw new NegocioException("CPF inválido.");
         }
+        if (terapeutaId == null) {
+            throw new NegocioException("Selecione o terapeuta de referência.");
+        }
+        if (metodoPagamento == null) {
+            throw new NegocioException("Selecione o tipo de pagamento (Pix, cartão ou dinheiro).");
+        }
         if (id == null) {
             if (telefone == null || telefone.isBlank()
                     || email == null || email.isBlank()
                     || nascimento == null
-                    || terapeutaId == null
                     || obs == null || obs.isBlank()) {
                 throw new NegocioException("Preencha todos os campos do novo paciente.");
             }
+        }
+        if (metodoPagamento != null
+                && metodoPagamento != MetodoPagamento.PIX
+                && metodoPagamento != MetodoPagamento.CARTAO
+                && metodoPagamento != MetodoPagamento.DINHEIRO) {
+            throw new NegocioException("Tipo de pagamento inválido.");
         }
         String hmac = cofre.hmacCpf(dig);
         repo.findByCpfHmac(hmac).ifPresent(existente -> {
@@ -105,16 +121,15 @@ public class PacienteService {
         p.setNascimento(nascimento);
         p.setObservacaoRecepcao(obs == null ? null : obs.strip());
         p.setStatus(status == null ? StatusPaciente.ATIVO : status);
+        p.setMetodoPagamento(metodoPagamento);
+        p.setValorSessaoCentavos(valorSessao == null || valorSessao.isBlank()
+                ? 0 : FinanceiroService.parseValorCentavos(valorSessao));
         p.setAtualizadoEm(Instant.now());
-        if (terapeutaId != null) {
-            Usuario t = usuarios.findById(terapeutaId).orElseThrow(RecursoNaoEncontrado::new);
-            if (t.getPapel() != Papel.TERAPEUTA) {
-                throw new NegocioException("Terapeuta inválido.");
-            }
-            p.setTerapeuta(t);
-        } else {
-            p.setTerapeuta(null);
+        Usuario t = usuarios.findById(terapeutaId).orElseThrow(RecursoNaoEncontrado::new);
+        if (t.getPapel() != Papel.TERAPEUTA) {
+            throw new NegocioException("Terapeuta inválido.");
         }
+        p.setTerapeuta(t);
         repo.save(p);
         auditoria.registrar(sessao.obrigatorio(), id == null ? "CRIAR" : "ATUALIZAR", "PACIENTE",
                 String.valueOf(p.getId()), sessao.ip(), p.getNomeCompleto());
@@ -127,6 +142,7 @@ public class PacienteService {
             throw new AcessoNegado();
         }
         Paciente p = visivel(id);
+        cobrancas.deleteByPacienteId(id);
         for (Sessao s : sessoes.findByPacienteIdOrderByInicioDesc(id)) {
             constelacoes.deleteBySessaoId(s.getId());
             prontuarios.deleteBySessaoId(s.getId());

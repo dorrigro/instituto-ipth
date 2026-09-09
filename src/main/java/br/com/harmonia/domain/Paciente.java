@@ -51,6 +51,13 @@ public class Paciente {
     @Column(name = "observacao_recepcao", length = 500)
     private String observacaoRecepcao;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "metodo_pagamento", length = 24)
+    private MetodoPagamento metodoPagamento;
+
+    @Column(name = "valor_sessao_centavos", nullable = false)
+    private int valorSessaoCentavos;
+
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm = Instant.now();
 
@@ -131,6 +138,30 @@ public class Paciente {
 
     public void setObservacaoRecepcao(String observacaoRecepcao) {
         this.observacaoRecepcao = observacaoRecepcao;
+    }
+
+    public MetodoPagamento getMetodoPagamento() {
+        return metodoPagamento;
+    }
+
+    public void setMetodoPagamento(MetodoPagamento metodoPagamento) {
+        this.metodoPagamento = metodoPagamento;
+    }
+
+    public int getValorSessaoCentavos() {
+        return valorSessaoCentavos;
+    }
+
+    public void setValorSessaoCentavos(int valorSessaoCentavos) {
+        this.valorSessaoCentavos = valorSessaoCentavos;
+    }
+
+    public String getValorSessaoFormatado() {
+        return String.format("R$ %d,%02d", valorSessaoCentavos / 100, Math.abs(valorSessaoCentavos % 100));
+    }
+
+    public String getValorSessaoCampo() {
+        return String.format("%d,%02d", valorSessaoCentavos / 100, Math.abs(valorSessaoCentavos % 100));
     }
 
     public Instant getCriadoEm() {

@@ -4,19 +4,26 @@ import br.com.harmonia.domain.ContaBancaria;
 import br.com.harmonia.domain.Lancamento;
 import br.com.harmonia.domain.MetodoPagamento;
 import br.com.harmonia.domain.Papel;
+import br.com.harmonia.domain.Sessao;
 import br.com.harmonia.domain.StatusLancamento;
 import br.com.harmonia.domain.TipoLancamento;
+import br.com.harmonia.domain.Usuario;
 import br.com.harmonia.repo.ContaBancariaRepository;
 import br.com.harmonia.repo.LancamentoRepository;
+import br.com.harmonia.repo.SessaoRepository;
+import br.com.harmonia.repo.UsuarioRepository;
 import br.com.harmonia.security.SessaoAtual;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class FinanceiroService {
@@ -25,14 +32,19 @@ public class FinanceiroService {
 
     private final LancamentoRepository repo;
     private final ContaBancariaRepository contas;
+    private final SessaoRepository sessoes;
+    private final UsuarioRepository usuarios;
     private final PacienteService pacientes;
     private final SessaoAtual sessao;
     private final AuditoriaService auditoria;
 
-    public FinanceiroService(LancamentoRepository repo, ContaBancariaRepository contas, PacienteService pacientes,
-                             SessaoAtual sessao, AuditoriaService auditoria) {
+    public FinanceiroService(LancamentoRepository repo, ContaBancariaRepository contas, SessaoRepository sessoes,
+                             UsuarioRepository usuarios, PacienteService pacientes, SessaoAtual sessao,
+                             AuditoriaService auditoria) {
         this.repo = repo;
         this.contas = contas;
+        this.sessoes = sessoes;
+        this.usuarios = usuarios;
         this.pacientes = pacientes;
         this.sessao = sessao;
         this.auditoria = auditoria;
@@ -159,17 +171,14 @@ public class FinanceiroService {
     }
 
     @Transactional
-    public void lancar(Long pacienteId, Long contaId, String descricao, int reais, int centavos,
+    public void lancar(Long pacienteId, Long contaId, String descricao, String valorTxt,
                       MetodoPagamento metodo, TipoLancamento tipo) {
         garantir();
-        if (reais < 0 || centavos < 0 || centavos > 99) {
-            throw new NegocioException("Valor inválido.");
-        }
+        int valor = parseValorCentavos(valorTxt);
         TipoLancamento t = tipo == null ? TipoLancamento.ENTRADA : tipo;
         if (t == TipoLancamento.ENTRADA && pacienteId == null) {
             throw new NegocioException("Informe o paciente da entrada.");
         }
-        int valor = reais * 100 + centavos;
         Lancamento l = new Lancamento();
         if (pacienteId != null) {
             l.setPaciente(pacientes.visivel(pacienteId));
@@ -286,6 +295,39 @@ public class FinanceiroService {
         return t.length() > max ? t.substring(0, max) : t;
     }
 
+    public static int parseValorCentavos(String valor) {
+        if (valor == null || valor.isBlank()) {
+            throw new NegocioException("Informe o valor.");
+        }
+        String t = valor.strip().replace("R$", "").replace(" ", "");
+        int virgula = t.lastIndexOf(',');
+        int ponto = t.lastIndexOf('.');
+        String inteiro;
+        String frac;
+        if (virgula >= 0 && virgula > ponto) {
+            inteiro = t.substring(0, virgula).replace(".", "");
+            frac = t.substring(virgula + 1);
+        } else if (ponto >= 0 && virgula < 0) {
+            inteiro = t.substring(0, ponto);
+            frac = t.substring(ponto + 1);
+        } else {
+            inteiro = t;
+            frac = "00";
+        }
+        if (!inteiro.matches("\\d+") || !frac.matches("\\d{1,2}")) {
+            throw new NegocioException("Valor inválido.");
+        }
+        if (frac.length() == 1) {
+            frac = frac + "0";
+        }
+        long reais = Long.parseLong(inteiro);
+        int centavos = Integer.parseInt(frac);
+        if (reais > 99_999L) {
+            throw new NegocioException("Valor inválido.");
+        }
+        return (int) (reais * 100 + centavos);
+    }
+
     public static String formatar(long centavos) {
         return String.format("R$ %d,%02d", centavos / 100, Math.abs(centavos % 100));
     }
@@ -339,6 +381,145 @@ public class FinanceiroService {
 
         public String getPendenteTxt() {
             return formatar(pendente);
+        }
+    }
+
+    public LevantamentoSessoes levantamentoSessoes(Integer ano, Integer mes, Long terapeutaId) {
+        garantir();
+        ZoneId z = ZoneId.of("America/Sao_Paulo");
+        YearMonth ym = YearMonth.now(z);
+        if (ano != null && mes != null) {
+            if (mes < 1 || mes > 12 || ano < 2000 || ano > 2100) {
+                throw new NegocioException("Informe um mês válido para o levantamento.");
+            }
+            ym = YearMonth.of(ano, mes);
+        }
+        Instant de = ym.atDay(1).atStartOfDay(z).toInstant();
+        Instant ate = ym.plusMonths(1).atDay(1).atStartOfDay(z).toInstant();
+        Map<Long, ResumoTerapeuta> mapa = new LinkedHashMap<>();
+        for (Usuario t : usuarios.findByPapelAndAtivoTrueOrderByNomeCompletoAsc(Papel.TERAPEUTA)) {
+            mapa.put(t.getId(), new ResumoTerapeuta(t));
+        }
+        for (Sessao s : sessoes.findPagasEntre(de, ate)) {
+            Usuario t = s.getTerapeuta();
+            if (t == null) {
+                continue;
+            }
+            mapa.computeIfAbsent(t.getId(), id -> new ResumoTerapeuta(t)).adicionar(s);
+        }
+        List<ResumoTerapeuta> terapeutas = new ArrayList<>(mapa.values());
+        List<ResumoTerapeuta> blocos = terapeutas;
+        if (terapeutaId != null) {
+            blocos = terapeutas.stream().filter(r -> r.getTerapeuta().getId().equals(terapeutaId)).toList();
+            if (blocos.isEmpty()) {
+                throw new RecursoNaoEncontrado();
+            }
+        }
+        long total = 0;
+        int qtd = 0;
+        for (ResumoTerapeuta r : blocos) {
+            total += r.getTotalCentavos();
+            qtd += r.getQuantidade();
+        }
+        return new LevantamentoSessoes(ym, terapeutas, blocos, terapeutaId, qtd, total);
+    }
+
+    public static class LevantamentoSessoes {
+        private final YearMonth competencia;
+        private final List<ResumoTerapeuta> terapeutas;
+        private final List<ResumoTerapeuta> blocos;
+        private final Long terapeutaId;
+        private final int quantidade;
+        private final long totalCentavos;
+
+        public LevantamentoSessoes(YearMonth competencia, List<ResumoTerapeuta> terapeutas,
+                                   List<ResumoTerapeuta> blocos, Long terapeutaId, int quantidade,
+                                   long totalCentavos) {
+            this.competencia = competencia;
+            this.terapeutas = terapeutas;
+            this.blocos = blocos;
+            this.terapeutaId = terapeutaId;
+            this.quantidade = quantidade;
+            this.totalCentavos = totalCentavos;
+        }
+
+        public YearMonth getCompetencia() {
+            return competencia;
+        }
+
+        public int getAno() {
+            return competencia.getYear();
+        }
+
+        public int getMes() {
+            return competencia.getMonthValue();
+        }
+
+        public List<ResumoTerapeuta> getTerapeutas() {
+            return terapeutas;
+        }
+
+        public List<ResumoTerapeuta> getBlocos() {
+            return blocos;
+        }
+
+        public Long getTerapeutaId() {
+            return terapeutaId;
+        }
+
+        public int getQuantidade() {
+            return quantidade;
+        }
+
+        public int getQuantidadeClinica() {
+            return terapeutas.stream().mapToInt(ResumoTerapeuta::getQuantidade).sum();
+        }
+
+        public long getTotalCentavos() {
+            return totalCentavos;
+        }
+
+        public String getTotalTxt() {
+            return formatar(totalCentavos);
+        }
+
+        public String getTotalClinicaTxt() {
+            return formatar(terapeutas.stream().mapToLong(ResumoTerapeuta::getTotalCentavos).sum());
+        }
+    }
+
+    public static class ResumoTerapeuta {
+        private final Usuario terapeuta;
+        private final List<Sessao> sessoes = new ArrayList<>();
+        private long totalCentavos;
+
+        public ResumoTerapeuta(Usuario terapeuta) {
+            this.terapeuta = terapeuta;
+        }
+
+        void adicionar(Sessao s) {
+            sessoes.add(s);
+            totalCentavos += s.getValorCentavos();
+        }
+
+        public Usuario getTerapeuta() {
+            return terapeuta;
+        }
+
+        public List<Sessao> getSessoes() {
+            return sessoes;
+        }
+
+        public int getQuantidade() {
+            return sessoes.size();
+        }
+
+        public long getTotalCentavos() {
+            return totalCentavos;
+        }
+
+        public String getTotalTxt() {
+            return formatar(totalCentavos);
         }
     }
 }

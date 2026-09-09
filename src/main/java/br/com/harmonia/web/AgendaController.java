@@ -65,7 +65,7 @@ public class AgendaController {
 
     @PostMapping
     public String criar(@RequestParam Long pacienteId,
-                        @RequestParam Long terapeutaId,
+                        @RequestParam(required = false) Long terapeutaId,
                         @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime inicio,
                         @RequestParam int duracao,
                         @RequestParam(required = false) String tipo,

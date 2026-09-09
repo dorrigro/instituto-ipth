@@ -183,7 +183,11 @@ public class ContaBancaria {
     }
 
     public String getLogoBanco() {
-        return br.com.harmonia.openfinance.BancoMarca.resolver(ofLogo, banco);
+        return br.com.harmonia.openfinance.BancoMarca.dataUri(banco);
+    }
+
+    public String getCorBanco() {
+        return br.com.harmonia.openfinance.BancoMarca.cor(banco);
     }
 
     public String getAgenciaExibicao() {

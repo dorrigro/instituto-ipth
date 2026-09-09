@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="robots" content="noindex,nofollow,noarchive"/>
     <title>Extrato bancário · IPTH</title>
-    <link rel="stylesheet" th:href="@{/css/app.css(v=8)}"/>
+    <link rel="stylesheet" th:href="@{/css/app.css(v=21)}"/>
 </head>
-<body class="extrato-folha">
+<body class="extrato-folha" th:style="|--banco: ${extrato.conta.corBanco}|">
 <main class="extrato-papel">
     <header class="extrato-topo">
         <div class="extrato-banco">
-            <img th:if="${extrato.conta.logoBanco}" class="banco-logo extrato-logo" th:src="${extrato.conta.logoBanco}"
-                 th:alt="${extrato.conta.banco}" width="48" height="48"/>
+            <img class="banco-logo extrato-logo" th:src="${extrato.conta.logoBanco}"
+                 th:alt="${extrato.conta.banco}" width="52" height="52"/>
             <div>
                 <p class="kicker">Instituto Centro Terapêutico IPTH</p>
                 <h1>Extrato bancário</h1>
@@ -28,6 +28,8 @@
     </header>
     <p class="extrato-acoes no-print">
         <button class="btn" type="button" data-print>Imprimir</button>
+        <a class="btn ghost" th:href="@{/financeiro/extrato.xlsx(contaId=${extrato.conta.id}, de=${extrato.de}, ate=${extrato.ate})}">Baixar Excel</a>
+        <a class="btn ghost" th:href="@{/financeiro/extrato.csv(contaId=${extrato.conta.id}, de=${extrato.de}, ate=${extrato.ate})}">Baixar CSV</a>
         <a class="btn ghost" th:href="@{/financeiro}">Voltar ao financeiro</a>
     </p>
     <table class="tbl">
@@ -63,6 +65,6 @@
         <div><dt>Saldo do período</dt><dd class="mono" th:text="${extrato.saldoTxt}">R$ 0</dd></div>
     </dl>
 </main>
-    <script th:src="@{/js/app.js(v=4)}"></script>
+    <script th:src="@{/js/app.js(v=9)}"></script>
 </body>
 </html>

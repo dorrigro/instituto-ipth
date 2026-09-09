@@ -65,6 +65,10 @@ harmonia:
     login-window-seconds: 300
     request-max: 80
     request-window-seconds: 10
+  pagamentos:
+    public-base-url: ${HARMONIA_PUBLIC_URL:http://127.0.0.1:8080}
+    mercadopago:
+      access-token: ${HARMONIA_MP_ACCESS_TOKEN:}
 
 logging:
   pattern:

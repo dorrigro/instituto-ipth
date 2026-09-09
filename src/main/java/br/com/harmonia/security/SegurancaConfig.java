@@ -48,7 +48,8 @@ public class SegurancaConfig implements WebMvcConfigurer {
         CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
 
         http
-                .csrf(c -> c.csrfTokenRepository(csrfRepo).csrfTokenRequestHandler(csrfHandler))
+                .csrf(c -> c.csrfTokenRepository(csrfRepo).csrfTokenRequestHandler(csrfHandler)
+                        .ignoringRequestMatchers("/api/cobrancas/notificacao"))
                 .headers(h -> h
                         .contentTypeOptions(Customizer.withDefaults())
                         .frameOptions(f -> f.deny())
@@ -63,11 +64,12 @@ public class SegurancaConfig implements WebMvcConfigurer {
                         .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER))
                         .permissionsPolicyHeader(p -> p.policy("camera=(), microphone=(), geolocation=(), payment=(), usb=()"))
                         .contentSecurityPolicy(csp -> {
-                            String d = "default-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; " +
+                            String d = "default-src 'none'; base-uri 'self'; frame-ancestors 'none'; " +
+                                    "form-action 'self' https://www.mercadopago.com.br https://www.mercadopago.com; " +
                                     "script-src 'self' https://cdn.pluggy.ai; style-src 'self' 'unsafe-inline' https://cdn.pluggy.ai; " +
                                     "img-src 'self' data: https://cdn.pluggy.ai; font-src 'self'; " +
                                     "connect-src 'self' https://api.pluggy.ai https://cdn.pluggy.ai https://connect.pluggy.ai; " +
-                                    "frame-src 'self' https://connect.pluggy.ai https://cdn.pluggy.ai; object-src 'none'";
+                                    "frame-src 'self' https://connect.pluggy.ai https://cdn.pluggy.ai https://www.mercadopago.com.br https://www.mercadopago.com; object-src 'none'";
                             if (StartupGuard.isProd(env)) {
                                 d += "; upgrade-insecure-requests";
                             }
@@ -83,11 +85,14 @@ public class SegurancaConfig implements WebMvcConfigurer {
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/.env", "/.env.*", "/.git/**", "/actuator/**", "/h2-console/**", "/application.yml").denyAll()
                         .requestMatchers("/entrar", "/css/**", "/js/**", "/img/**", "/favicon.ico", "/erro", "/error", "/robots.txt").permitAll()
+                        .requestMatchers("/pagar", "/pagar/**").permitAll()
+                        .requestMatchers("/api/cobrancas/notificacao").permitAll()
                         .requestMatchers(HttpMethod.POST, "/entrar").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/financeiro", "/financeiro/**").hasAnyRole("ADMIN", "FINANCEIRO")
+                        .requestMatchers("/financeiro", "/financeiro/**", "/of/idp/**", "/of/as/**").hasAnyRole("ADMIN", "FINANCEIRO")
+                        .requestMatchers("/api/cobrancas", "/api/cobrancas/**").hasAnyRole("ADMIN", "RECEPCAO", "FINANCEIRO")
                         .requestMatchers("/prontuario/**").hasRole("TERAPEUTA")
-                        .requestMatchers("/pacientes/**", "/agenda/**").hasAnyRole("ADMIN", "RECEPCAO", "TERAPEUTA", "FINANCEIRO")
+                        .requestMatchers("/pacientes/**", "/agenda/**").hasAnyRole("ADMIN", "RECEPCAO", "TERAPEUTA")
                         .anyRequest().authenticated()
                 )
                 .formLogin(f -> f
@@ -136,8 +141,8 @@ public class SegurancaConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.setOrder(Integer.MAX_VALUE);
-        registry.addResourceHandler("/css/**", "/js/**", "/img/**")
-                .addResourceLocations("classpath:/static/css/", "classpath:/static/js/", "classpath:/static/img/")
-                .setCachePeriod(86_400);
+        registry.addResourceHandler("/css/**").addResourceLocations("classpath:/static/css/").setCachePeriod(86_400);
+        registry.addResourceHandler("/js/**").addResourceLocations("classpath:/static/js/").setCachePeriod(86_400);
+        registry.addResourceHandler("/img/**").addResourceLocations("classpath:/static/img/").setCachePeriod(86_400);
     }
 }

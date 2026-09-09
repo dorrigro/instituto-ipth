@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::section})}">
+<body>
+<section>
+    <article class="card of-jornada">
+        <header class="card-h">
+            <img class="banco-logo" th:src="@{/img/bancos/{id}.svg(id=${inst.id})}" width="28" height="28" th:alt="${nomeOficial}"/>
+            <h2 th:text="${nomeOficial}">Banco</h2>
+        </header>
+        <p>Esta tela é da clínica. Sem receptora no Diretório Open Finance Brasil o Nubank (e os demais) recusam o <code>client_id</code> — e o sistema <strong>não inventa saldo nem Pix</strong>.</p>
+        <p>Saldo e extrato reais só entram depois do registro no Diretório (certificado, DCR, FAPI) ou por uma agregadora homologada.</p>
+        <p class="hint" th:if="${apiContas}">ApiEndpoint de contas no Diretório: <span th:text="${apiContas}">https://…</span></p>
+        <p class="hint" th:if="${discovery}">OpenID Discovery no Diretório: <span th:text="${discovery}">https://…</span></p>
+        <p class="hint">Portal:
+            <a href="https://openfinancebrasil.atlassian.net/wiki/spaces/OF/pages/17369300/Dados+Cadastrais+e+Transacionais+-+DC" target="_blank" rel="noopener">DC — contas</a>
+            ·
+            <a href="https://openfinancebrasil.atlassian.net/wiki/spaces/OF/pages/941820454" target="_blank" rel="noopener">Diretório /participants</a>
+        </p>
+        <p class="hint" th:if="${pluggy}">Há chaves de agregadora neste ambiente: volte ao Financeiro e use o compartilhamento homologado.</p>
+        <p><a class="btn" th:href="@{/financeiro}">Voltar ao financeiro</a></p>
+    </article>
+</section>
+</body>
+</html>

@@ -46,6 +46,18 @@ public class Usuario {
     @Column(nullable = false, length = 24)
     private TemaVisual tema = TemaVisual.AZUL;
 
+    @Column(name = "notificacoes_ativas", nullable = false)
+    private boolean notificacoesAtivas = true;
+
+    @Column(name = "notif_terapia", nullable = false)
+    private boolean notifTerapia = true;
+
+    @Column(name = "notif_financeiro", nullable = false)
+    private boolean notifFinanceiro = true;
+
+    @Column(name = "notif_recepcao", nullable = false)
+    private boolean notifRecepcao = true;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 24)
     private Papel papel;
@@ -179,6 +191,38 @@ public class Usuario {
 
     public void setTema(TemaVisual tema) {
         this.tema = tema == null ? TemaVisual.AZUL : tema;
+    }
+
+    public boolean isNotificacoesAtivas() {
+        return notificacoesAtivas;
+    }
+
+    public void setNotificacoesAtivas(boolean notificacoesAtivas) {
+        this.notificacoesAtivas = notificacoesAtivas;
+    }
+
+    public boolean isNotifTerapia() {
+        return notifTerapia;
+    }
+
+    public void setNotifTerapia(boolean notifTerapia) {
+        this.notifTerapia = notifTerapia;
+    }
+
+    public boolean isNotifFinanceiro() {
+        return notifFinanceiro;
+    }
+
+    public void setNotifFinanceiro(boolean notifFinanceiro) {
+        this.notifFinanceiro = notifFinanceiro;
+    }
+
+    public boolean isNotifRecepcao() {
+        return notifRecepcao;
+    }
+
+    public void setNotifRecepcao(boolean notifRecepcao) {
+        this.notifRecepcao = notifRecepcao;
     }
 
     public LocalDateTime getUltimoAcessoLocal() {

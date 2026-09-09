@@ -6,6 +6,7 @@ import br.com.harmonia.service.AgendaService;
 import br.com.harmonia.service.FinanceiroService;
 import br.com.harmonia.service.OpenFinanceService;
 import br.com.harmonia.service.PacienteService;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +23,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import br.com.harmonia.service.ExtratoArquivos;
 import br.com.harmonia.service.ExtratoBancario;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -49,6 +51,7 @@ public class FinanceiroController {
     @GetMapping
     public String caixa(@RequestParam(required = false) Long contaId, Model model) {
         agenda.refletirPagamentosNoCaixa();
+        openFinance.limparSandboxInventado();
         model.addAttribute("contaId", contaId);
         model.addAttribute("resumos", financeiro.resumos());
         model.addAttribute("itens", financeiro.todos(contaId));
@@ -69,7 +72,22 @@ public class FinanceiroController {
         model.addAttribute("extratoDe", hoje.withDayOfMonth(1));
         model.addAttribute("extratoAte", hoje);
         model.addAttribute("contasExtrato", financeiro.contas());
+        model.addAttribute("abaFin", "caixa");
         return "financeiro/caixa";
+    }
+
+    @GetMapping("/sessoes")
+    public String sessoes(@RequestParam(required = false) Integer ano,
+                          @RequestParam(required = false) Integer mes,
+                          @RequestParam(required = false) Long terapeutaId, Model model) {
+        var lev = financeiro.levantamentoSessoes(ano, mes, terapeutaId);
+        model.addAttribute("titulo", "Sessões dos terapeutas");
+        model.addAttribute("abaFin", "sessoes");
+        model.addAttribute("lev", lev);
+        model.addAttribute("ano", lev.getAno());
+        model.addAttribute("mes", lev.getMes());
+        model.addAttribute("terapeutaId", lev.getTerapeutaId());
+        return "financeiro/sessoes";
     }
 
     @GetMapping(value = "/totais", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -156,14 +174,55 @@ public class FinanceiroController {
     @GetMapping(value = "/open-finance/token", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public Map<String, String> tokenOpenFinance() {
-        return Map.of("accessToken", openFinance.tokenConexao());
+        String fluxo = openFinance.fluxoConexao();
+        if ("pluggy".equals(fluxo)) {
+            return Map.of("fluxo", "pluggy", "accessToken", openFinance.tokenConexao());
+        }
+        return Map.of("fluxo", fluxo);
+    }
+
+    @GetMapping("/open-finance/ir")
+    public void irOpenFinance(@RequestParam Long contaId, HttpServletResponse res) throws IOException {
+        res.sendRedirect(openFinance.irAoBanco(contaId));
+    }
+
+    @GetMapping("/open-finance/bancos")
+    public void bancosOpenFinance(@RequestParam Long contaId, HttpServletResponse res) throws IOException {
+        res.sendRedirect(openFinance.irAoBanco(contaId));
+    }
+
+    @PostMapping("/open-finance/iniciar")
+    public void iniciarOpenFinance(@RequestParam Long contaId, @RequestParam String banco,
+                                   HttpServletResponse res) throws IOException {
+        res.sendRedirect(openFinance.irAoBanco(contaId, banco));
+    }
+
+    @GetMapping("/open-finance/redirecionar")
+    public void redirecionarOpenFinance(@RequestParam String state, HttpServletResponse res) throws IOException {
+        var pedido = openFinance.pedidoAutorizacao(state);
+        res.sendRedirect(openFinance.irAoBanco(pedido.contaId(), pedido.bancoId()));
+    }
+
+    @GetMapping("/open-finance/retorno")
+    public String retornoOpenFinance(@RequestParam(required = false) String state,
+                                     @RequestParam(required = false) String code,
+                                     @RequestParam(required = false) String error,
+                                     RedirectAttributes ra) {
+        if (error != null && !error.isBlank()) {
+            openFinance.cancelarRetorno(state);
+            ra.addFlashAttribute("erro", "O banco recusou o compartilhamento. Sem receptora no Diretório o sistema não inventa saldo nem extrato.");
+            return "redirect:/financeiro";
+        }
+        Long id = openFinance.concluirRetorno(state, code);
+        ra.addFlashAttribute("ok", "Consentimento registrado. Sem API real do banco, o caixa permanece sem movimento inventado.");
+        return "redirect:/financeiro?contaId=" + id;
     }
 
     @PostMapping("/contas/{id}/open-finance")
     public String conectarOpenFinance(@PathVariable Long id, @RequestParam(required = false) String itemId,
                                       RedirectAttributes ra) {
         openFinance.conectar(id, itemId);
-        ra.addFlashAttribute("ok", "Conta ligada ao Open Finance. Entrada, retirada e valor atual passam a vir do banco.");
+        ra.addFlashAttribute("ok", "Banco autorizado. A conta foi vinculada ao Open Finance.");
         return "redirect:/financeiro";
     }
 
@@ -185,12 +244,11 @@ public class FinanceiroController {
     public String lancar(@RequestParam(required = false) Long pacienteId,
                          @RequestParam Long contaId,
                          @RequestParam String descricao,
-                         @RequestParam int reais,
-                         @RequestParam int centavos,
+                         @RequestParam String valor,
                          @RequestParam MetodoPagamento metodo,
                          @RequestParam TipoLancamento tipo,
                          RedirectAttributes ra) {
-        financeiro.lancar(pacienteId, contaId, descricao, reais, centavos, metodo, tipo);
+        financeiro.lancar(pacienteId, contaId, descricao, valor, metodo, tipo);
         ra.addFlashAttribute("ok", "Movimento registrado e totais atualizados.");
         return "redirect:/financeiro?contaId=" + contaId;
     }
