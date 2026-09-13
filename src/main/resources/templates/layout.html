@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex,nofollow,noarchive"/>
     <meta name="referrer" content="no-referrer"/>
     <title th:text="${titulo != null} ? ${titulo} + ' · IPTH' : 'Instituto Centro Terapêutico IPTH'">Instituto Centro Terapêutico IPTH</title>
-    <link rel="stylesheet" th:href="@{/css/app.css(v=28)}"/>
+    <link rel="stylesheet" th:href="@{/css/app.css(v=32)}"/>
 </head>
 <body th:class="${temaRail}">
 <div class="shell" th:classappend="${temaRail}">
@@ -35,7 +35,7 @@
     <main class="stage">
         <header class="top">
             <div>
-                <p class="kicker" th:text="${papel}">ADMIN</p>
+                <p class="kicker" th:text="${papel}">ADMINISTRADOR</p>
                 <h1 th:text="${titulo}">Painel</h1>
             </div>
             <div class="top-tools" th:if="${eu != null}">
@@ -92,6 +92,6 @@
         </div>
     </main>
 </div>
-    <script th:src="@{/js/app.js(v=15)}"></script>
+    <script th:src="@{/js/app.js(v=18)}"></script>
 </body>
 </html>

@@ -75,7 +75,7 @@ public class PacienteService {
     public Paciente salvar(Long id, String nome, String cpf, String telefone, String email,
                            LocalDate nascimento, Long terapeutaId, String obs, StatusPaciente status,
                            MetodoPagamento metodoPagamento, String valorSessao) {
-        if (!sessao.umDe(Papel.ADMIN, Papel.RECEPCAO)) {
+        if (!sessao.umDe(Papel.ADMINISTRADOR, Papel.RECEPCAO)) {
             throw new AcessoNegado();
         }
         Paciente p = id == null ? new Paciente() : visivel(id);
@@ -138,7 +138,7 @@ public class PacienteService {
 
     @Transactional
     public void excluir(Long id) {
-        if (!sessao.umDe(Papel.ADMIN, Papel.RECEPCAO)) {
+        if (!sessao.umDe(Papel.ADMINISTRADOR, Papel.RECEPCAO)) {
             throw new AcessoNegado();
         }
         Paciente p = visivel(id);
@@ -158,7 +158,7 @@ public class PacienteService {
     }
 
     public String cpf(Paciente p) {
-        if (sessao.umDe(Papel.ADMIN, Papel.RECEPCAO, Papel.FINANCEIRO)) {
+        if (sessao.umDe(Papel.ADMINISTRADOR, Papel.RECEPCAO, Papel.FINANCEIRO)) {
             return CofreClinico.mascararCpf(cofre.decifrar(p.getCpfCifra()));
         }
         return "***.***.***-**";
@@ -169,14 +169,14 @@ public class PacienteService {
     }
 
     public String telefone(Paciente p) {
-        if (sessao.umDe(Papel.ADMIN, Papel.RECEPCAO)) {
+        if (sessao.umDe(Papel.ADMINISTRADOR, Papel.RECEPCAO)) {
             return cofre.decifrar(p.getTelefoneCifra());
         }
         return "—";
     }
 
     public String email(Paciente p) {
-        if (sessao.umDe(Papel.ADMIN, Papel.RECEPCAO, Papel.FINANCEIRO)) {
+        if (sessao.umDe(Papel.ADMINISTRADOR, Papel.RECEPCAO, Papel.FINANCEIRO)) {
             return cofre.decifrar(p.getEmailCifra());
         }
         return "—";

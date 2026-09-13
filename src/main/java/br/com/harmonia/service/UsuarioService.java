@@ -1,5 +1,12 @@
 package br.com.harmonia.service;
 
+import java.util.List;
+import java.util.regex.Pattern;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import br.com.harmonia.domain.Papel;
 import br.com.harmonia.domain.Sessao;
 import br.com.harmonia.domain.TemaVisual;
@@ -11,12 +18,6 @@ import br.com.harmonia.repo.ProntuarioRepository;
 import br.com.harmonia.repo.SessaoRepository;
 import br.com.harmonia.repo.UsuarioRepository;
 import br.com.harmonia.security.SessaoAtual;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.regex.Pattern;
 
 @Service
 public class UsuarioService {
@@ -86,7 +87,7 @@ public class UsuarioService {
 
     @Transactional
     public void atualizar(Long id, String nome, String email, Papel papel, boolean ativo, String novaSenha) {
-        if (sessao.obrigatorio().getPapel() != Papel.ADMIN) {
+        if (sessao.obrigatorio().getPapel() != Papel.ADMINISTRADOR) {
             throw new AcessoNegado();
         }
         Usuario u = porId(id);
@@ -104,24 +105,26 @@ public class UsuarioService {
 
     @Transactional
     public void atualizarPapel(Long id, Papel papel) {
-        if (sessao.obrigatorio().getPapel() != Papel.ADMIN) {
+        if (sessao.obrigatorio().getPapel() != Papel.ADMINISTRADOR) {
             throw new AcessoNegado();
         }
         if (papel == null) {
             throw new NegocioException("Tipo de conta inválido.");
         }
         Usuario u = porId(id);
-        if (u.getPapel() == Papel.ADMIN && papel != Papel.ADMIN && repo.countByPapel(Papel.ADMIN) <= 1) {
+        if (u.getPapel() == Papel.ADMINISTRADOR && papel != Papel.ADMINISTRADOR
+                && repo.countByPapelAndAtivoTrueAndIdNot(Papel.ADMINISTRADOR, u.getId()) == 0) {
             throw new NegocioException("É preciso manter ao menos um administrador.");
         }
         u.setPapel(papel);
+        padraoNotificacoes(u, papel);
         repo.save(u);
         auditoria.registrar(sessao.obrigatorio(), "CONTA_TIPO", "USUARIO", u.getLogin(), sessao.ip(), papel.name());
     }
 
     @Transactional
     public void redefinirSenha(Long id, String senhaAtual, String novaSenha, String confirmacao) {
-        if (sessao.obrigatorio().getPapel() != Papel.ADMIN) {
+        if (sessao.obrigatorio().getPapel() != Papel.ADMINISTRADOR) {
             throw new AcessoNegado();
         }
         Usuario admin = sessao.obrigatorio();
@@ -143,14 +146,14 @@ public class UsuarioService {
 
     @Transactional
     public void excluir(Long id) {
-        if (sessao.obrigatorio().getPapel() != Papel.ADMIN) {
+        if (sessao.obrigatorio().getPapel() != Papel.ADMINISTRADOR) {
             throw new AcessoNegado();
         }
         Usuario u = porId(id);
         if (u.getId().equals(sessao.obrigatorio().getId())) {
             throw new NegocioException("Você não pode excluir o próprio acesso.");
         }
-        if (u.getPapel() == Papel.ADMIN && repo.countByPapel(Papel.ADMIN) <= 1) {
+        if (u.getPapel() == Papel.ADMINISTRADOR && repo.countByPapelAndAtivoTrueAndIdNot(Papel.ADMINISTRADOR, u.getId()) == 0) {
             throw new NegocioException("Mantenha pelo menos um administrador.");
         }
         for (var p : pacientes.findByTerapeutaIdOrderByNomeCompletoAsc(id)) {
@@ -181,7 +184,7 @@ public class UsuarioService {
     @Transactional
     public void atualizarPerfil(String nome, String email, String telefone) {
         Usuario u = sessao.obrigatorio();
-        if (u.getPapel() == Papel.ADMIN) {
+        if (u.getPapel() == Papel.ADMINISTRADOR) {
             u.setNomeCompleto(limparNome(nome));
         }
         String e = limparEmail(email);
@@ -233,9 +236,9 @@ public class UsuarioService {
 
     static void padraoNotificacoes(Usuario u, Papel papel) {
         u.setNotificacoesAtivas(true);
-        u.setNotifTerapia(papel == Papel.TERAPEUTA || papel == Papel.ADMIN);
-        u.setNotifFinanceiro(papel == Papel.FINANCEIRO || papel == Papel.ADMIN);
-        u.setNotifRecepcao(papel == Papel.RECEPCAO || papel == Papel.ADMIN);
+        u.setNotifTerapia(papel == Papel.TERAPEUTA || papel == Papel.ADMINISTRADOR);
+        u.setNotifFinanceiro(papel == Papel.FINANCEIRO || papel == Papel.ADMINISTRADOR);
+        u.setNotifRecepcao(papel == Papel.RECEPCAO || papel == Papel.ADMINISTRADOR);
     }
 
     static String limparOpcional(String v, int max) {

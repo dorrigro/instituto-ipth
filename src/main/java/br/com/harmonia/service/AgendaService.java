@@ -68,7 +68,7 @@ public class AgendaService {
 
     @Transactional
     public Sessao agendar(Long pacienteId, Long terapeutaId, Instant inicio, Instant fim, String tipo) {
-        if (!sessao.umDe(Papel.ADMIN, Papel.RECEPCAO)) {
+        if (!sessao.umDe(Papel.ADMINISTRADOR, Papel.RECEPCAO)) {
             throw new AcessoNegado();
         }
         if (fim == null || inicio == null || !fim.isAfter(inicio)) {
@@ -106,7 +106,7 @@ public class AgendaService {
 
     @Transactional
     public void atualizarSituacao(Long id, StatusSessao status, LocalDate remarcadaPara) {
-        if (!sessao.umDe(Papel.ADMIN, Papel.RECEPCAO)) {
+        if (!sessao.umDe(Papel.ADMINISTRADOR, Papel.RECEPCAO)) {
             throw new AcessoNegado();
         }
         aplicarStatusRecepcao(visivel(id), status, remarcadaPara);
@@ -117,7 +117,7 @@ public class AgendaService {
     @Transactional
     public void atualizarRecepcao(Long id, StatusSessao status, LocalDate remarcadaPara,
                                  int reais, int centavos, boolean pago, MetodoPagamento metodo, Long contaId) {
-        if (!sessao.umDe(Papel.ADMIN, Papel.FINANCEIRO)) {
+        if (!sessao.umDe(Papel.ADMINISTRADOR, Papel.FINANCEIRO)) {
             throw new AcessoNegado();
         }
         if (reais < 0 || centavos < 0 || centavos > 99) {
@@ -137,7 +137,7 @@ public class AgendaService {
 
     @Transactional
     public void refletirPagamentosNoCaixa() {
-        if (!sessao.umDe(Papel.ADMIN, Papel.FINANCEIRO)) {
+        if (!sessao.umDe(Papel.ADMINISTRADOR, Papel.FINANCEIRO)) {
             return;
         }
         for (Sessao s : repo.findByPagoTrue()) {
@@ -163,10 +163,10 @@ public class AgendaService {
     public void status(Long id, StatusSessao status) {
         Sessao s = visivel(id);
         Usuario eu = sessao.obrigatorio();
-        if (status == StatusSessao.PRESENTE && !sessao.umDe(Papel.ADMIN, Papel.RECEPCAO)) {
+        if (status == StatusSessao.PRESENTE && !sessao.umDe(Papel.ADMINISTRADOR, Papel.RECEPCAO)) {
             throw new AcessoNegado();
         }
-        if (status == StatusSessao.CONCLUIDA && eu.getPapel() != Papel.TERAPEUTA && eu.getPapel() != Papel.ADMIN) {
+        if (status == StatusSessao.CONCLUIDA && eu.getPapel() != Papel.TERAPEUTA && eu.getPapel() != Papel.ADMINISTRADOR) {
             throw new AcessoNegado();
         }
         s.setStatus(status);

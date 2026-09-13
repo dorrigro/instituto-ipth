@@ -261,7 +261,7 @@ public class FichaPacienteService {
 
     private Usuario autorClinico() {
         Usuario eu = sessao.obrigatorio();
-        if (eu.getPapel() != Papel.ADMIN && eu.getPapel() != Papel.RECEPCAO && eu.getPapel() != Papel.TERAPEUTA) {
+        if (eu.getPapel() != Papel.ADMINISTRADOR && eu.getPapel() != Papel.RECEPCAO && eu.getPapel() != Papel.TERAPEUTA) {
             throw new AcessoNegado();
         }
         return eu;

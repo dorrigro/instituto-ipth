@@ -65,36 +65,54 @@ public class CobrancaService {
     }
 
     public String urlPublica(String token) {
-        return props.getPublicBaseUrl().replaceAll("/+$", "") + "/pagar/" + token;
+        return props.getPublicBaseUrl() + "/pagar/" + token;
     }
 
-    public Cobranca gerar(Long pacienteId, Long sessaoId, String valorTxt, int parcelas, String descricao) {
-        if (!sessao.umDe(Papel.ADMIN, Papel.RECEPCAO, Papel.FINANCEIRO)) {
+    public String urlBasePublica() {
+        return props.getPublicBaseUrl();
+    }
+
+    public boolean checkoutAtivo() {
+        return mercadoPago.configurado();
+    }
+
+    public Cobranca gerar(Long pacienteId, Long sessaoId, String valorTxt, int parcelas, String descricao,
+                          MetodoPagamento metodo) {
+        if (!sessao.umDe(Papel.ADMINISTRADOR, Papel.RECEPCAO, Papel.FINANCEIRO)) {
             throw new AcessoNegado();
+        }
+        if (metodo != MetodoPagamento.PIX && metodo != MetodoPagamento.CARTAO) {
+            throw new NegocioException("O link de pagamento é só para Pix ou cartão de crédito.");
         }
         Paciente p = pacientes.visivel(pacienteId);
         int valor = FinanceiroService.parseValorCentavos(valorTxt);
         if (valor <= 0) {
-            throw new NegocioException("Informe o valor da cobrança no cartão.");
+            throw new NegocioException("Informe o valor da cobrança.");
+        }
+        if (metodo == MetodoPagamento.PIX) {
+            parcelas = 1;
         }
         if (parcelas < 1 || parcelas > 12) {
             throw new NegocioException("O parcelamento admite de 1 a 12 vezes.");
         }
         String token = UUID.randomUUID().toString().replace("-", "");
-        String titulo = descricao == null || descricao.isBlank()
-                ? "Sessão clínica — " + p.getNomeCompleto()
-                : descricao.strip();
+        String titulo = descricao == null || descricao.isBlank() ? "Sessão" : descricao.strip();
         if (titulo.length() > 240) {
             titulo = titulo.substring(0, 240);
         }
         String urlClinica = urlPublica(token);
+        String email = pacientes.email(p);
         MercadoPagoCheckout.Preferencia pref = mercadoPago.criar(
-                titulo, valor, parcelas, token, urlClinica + "?status=approved", urlClinica + "?status=failure");
-        return gravarNova(p, sessaoId, token, valor, parcelas, titulo, pref);
+                titulo, valor, parcelas, token,
+                urlClinica,
+                urlClinica + "?status=pending",
+                urlClinica + "?status=rejected",
+                email, metodo);
+        return gravarNova(p, sessaoId, token, valor, parcelas, titulo, pref, metodo);
     }
 
     private Cobranca gravarNova(Paciente p, Long sessaoId, String token, int valor, int parcelas, String titulo,
-                                MercadoPagoCheckout.Preferencia pref) {
+                                MercadoPagoCheckout.Preferencia pref, MetodoPagamento metodo) {
         return tx.execute(status -> {
         Cobranca c = new Cobranca();
         c.setPaciente(p);
@@ -109,7 +127,7 @@ public class CobrancaService {
         c.setValorCentavos(valor);
         c.setParcelas(parcelas);
         c.setStatus(StatusCobranca.PENDENTE);
-        c.setMetodo(MetodoPagamento.CARTAO);
+        c.setMetodo(metodo);
         c.setDescricao(titulo);
         c.setCheckoutUrl(pref.temCheckout() ? pref.checkoutUrl() : null);
         c.setMpPreferenceId(pref.id());
@@ -131,24 +149,25 @@ public class CobrancaService {
         out.put("valor", c.getValorFormatado());
         out.put("valorCentavos", c.getValorCentavos());
         out.put("status", c.getStatus().name());
+        out.put("metodo", c.getMetodo() == null ? null : c.getMetodo().name());
         out.put("descricao", c.getDescricao());
         return out;
     }
 
     @Transactional
     public void confirmar(Long id) {
-        if (!sessao.umDe(Papel.ADMIN, Papel.FINANCEIRO)) {
+        if (!sessao.umDe(Papel.ADMINISTRADOR, Papel.FINANCEIRO)) {
             throw new AcessoNegado();
         }
         Cobranca c = visivel(id);
         baixar(c);
         auditoria.registrar(sessao.obrigatorio(), "BAIXAR_COBRANCA", "PAGAMENTO", String.valueOf(id),
-                sessao.ip(), "cartao");
+                sessao.ip(), "baixa");
     }
 
     @Transactional
     public void cancelar(Long id) {
-        if (!sessao.umDe(Papel.ADMIN, Papel.RECEPCAO, Papel.FINANCEIRO)) {
+        if (!sessao.umDe(Papel.ADMINISTRADOR, Papel.RECEPCAO, Papel.FINANCEIRO)) {
             throw new AcessoNegado();
         }
         Cobranca c = visivel(id);
@@ -161,14 +180,35 @@ public class CobrancaService {
                 sessao.ip(), "cancelada");
     }
 
+    public void retornoPaciente(String token, String paymentId, String orderId) {
+        if (orderId != null && !orderId.isBlank() && (paymentId == null || paymentId.isBlank())) {
+            var pg = mercadoPago.pedido(orderId);
+            if (pg.isEmpty() || !pg.get().aprovado()) {
+                return;
+            }
+            String ref = pg.get().token();
+            if (ref != null && !ref.isBlank() && !ref.equals(token)) {
+                return;
+            }
+            baixarPorToken(token, pg.get());
+            return;
+        }
+        retornoPaciente(token, paymentId);
+    }
+
     public void retornoPaciente(String token, String paymentId) {
         if (paymentId == null || paymentId.isBlank()) {
             return;
         }
-        boolean ok = mercadoPago.pagamento(paymentId).map(MercadoPagoCheckout.Pagamento::aprovado).orElse(false);
-        if (ok) {
-            baixarPorToken(token);
+        var pg = mercadoPago.pagamento(paymentId);
+        if (pg.isEmpty() || !pg.get().aprovado()) {
+            return;
         }
+        String ref = pg.get().token();
+        if (ref != null && !ref.isBlank() && !ref.equals(token)) {
+            return;
+        }
+        baixarPorToken(token, pg.get());
     }
 
     public void notificacao(String topic, String id, String corpo) {
@@ -191,10 +231,14 @@ public class CobrancaService {
                 // IPN clássico usa query string
             }
         }
-        if (topic != null && !topic.isBlank() && !"payment".equalsIgnoreCase(topic)) {
+        if (topic != null && !topic.isBlank()
+                && !"payment".equalsIgnoreCase(topic)
+                && !"order".equalsIgnoreCase(topic)) {
             return;
         }
-        var pg = mercadoPago.pagamento(paymentId);
+        var pg = MercadoPagoCheckout.ehPedido(paymentId)
+                ? mercadoPago.pedido(paymentId)
+                : mercadoPago.pagamento(paymentId);
         if (pg.isEmpty() || !pg.get().aprovado()) {
             return;
         }
@@ -202,29 +246,43 @@ public class CobrancaService {
         if (token == null || token.isBlank()) {
             return;
         }
-        baixarPorToken(token);
+        baixarPorToken(token, pg.get());
     }
 
     public void baixarPorToken(String token) {
-        tx.executeWithoutResult(status -> repo.findByToken(token).ifPresent(this::baixar));
+        baixarPorToken(token, null);
+    }
+
+    public void baixarPorToken(String token, MercadoPagoCheckout.Pagamento pg) {
+        tx.executeWithoutResult(status -> repo.findByToken(token).ifPresent(c -> baixar(c, pg)));
     }
 
     private void baixar(Cobranca c) {
+        baixar(c, null);
+    }
+
+    private void baixar(Cobranca c, MercadoPagoCheckout.Pagamento pg) {
         if (c.getStatus() == StatusCobranca.PAGA) {
             return;
         }
         if (c.getStatus() == StatusCobranca.CANCELADA) {
             return;
         }
+        if (pg != null && pg.token() != null && !pg.token().isBlank() && !pg.token().equals(c.getToken())) {
+            return;
+        }
         c.setStatus(StatusCobranca.PAGA);
         c.setPagoEm(Instant.now());
+        if (pg != null) {
+            c.setMetodo(pg.metodoClinica());
+        }
         repo.save(c);
         if (c.getSessao() != null) {
             Sessao s = c.getSessao().getId() == null ? c.getSessao()
                     : sessoes.findComRelacoes(c.getSessao().getId()).orElse(c.getSessao());
             s.setPago(true);
             s.setValorCentavos(c.getValorCentavos());
-            s.setMetodo(MetodoPagamento.CARTAO);
+            s.setMetodo(c.getMetodo());
             sessoes.save(s);
         }
     }

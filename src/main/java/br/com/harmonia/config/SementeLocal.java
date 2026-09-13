@@ -41,14 +41,14 @@ public class SementeLocal implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         boolean primeiraInstalacao = usuarios.count() == 0;
         if (primeiraInstalacao) {
-            criar("admin", "Harmonia#Admin2026!", "Helena Vasconcelos", Papel.ADMIN);
+            criar("admin", "Harmonia#Admin2026!", "Helena Vasconcelos", Papel.ADMINISTRADOR);
             criar("financeiro", "Harmonia#Finan2026!", "Marcos Pires", Papel.FINANCEIRO);
             criar("recepcao", "Harmonia#Recep2026!", "Lívia Andrade", Papel.RECEPCAO);
             Usuario tera = criar("terapeuta", "Harmonia#Tera2026!", "Dra. Clara Menezes", Papel.TERAPEUTA);
             paciente("Ana Beatriz Lopes", "39053344705", "11987654321", tera);
             paciente("João Pedro Nunes", "15350946056", "11999998888", tera);
-        } else if (usuarios.countByPapel(Papel.ADMIN) == 0) {
-            criar("admin", "Harmonia#Admin2026!", "Helena Vasconcelos", Papel.ADMIN);
+        } else if (usuarios.countByPapel(Papel.ADMINISTRADOR) == 0) {
+            criar("admin", "Harmonia#Admin2026!", "Helena Vasconcelos", Papel.ADMINISTRADOR);
         }
         Clinica c = clinica.findById(1L).orElseGet(Clinica::new);
         c.setNome("Instituto Centro Terapêutico IPTH");

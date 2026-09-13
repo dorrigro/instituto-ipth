@@ -1,0 +1,3 @@
+ALTER TABLE usuarios DROP CONSTRAINT IF EXISTS ck_usuarios_papel;
+UPDATE usuarios SET papel = 'ADMINISTRADOR' WHERE papel = 'ADMIN';
+ALTER TABLE usuarios ADD CONSTRAINT ck_usuarios_papel CHECK (papel IN ('ADMINISTRADOR', 'FINANCEIRO', 'RECEPCAO', 'TERAPEUTA'));

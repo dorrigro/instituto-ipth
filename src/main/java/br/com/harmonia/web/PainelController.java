@@ -63,7 +63,7 @@ public class PainelController {
             model.addAttribute("totalPacientes", pacientes.count());
             model.addAttribute("totalUsuarios", usuarios.count());
         }
-        if (eu.getPapel() == Papel.FINANCEIRO || eu.getPapel() == Papel.ADMIN) {
+        if (eu.getPapel() == Papel.FINANCEIRO || eu.getPapel() == Papel.ADMINISTRADOR) {
             agenda.refletirPagamentosNoCaixa();
             model.addAttribute("entraTxt", dinheiro(financeiro.totalEntraCentavos(null)));
             model.addAttribute("saiTxt", dinheiro(financeiro.totalSaiCentavos(null)));

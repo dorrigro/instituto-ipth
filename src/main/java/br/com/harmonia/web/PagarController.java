@@ -23,10 +23,14 @@ public class PagarController {
                         @RequestParam(required = false) String collection_status,
                         @RequestParam(name = "payment_id", required = false) String paymentId,
                         @RequestParam(name = "collection_id", required = false) String collectionId,
+                        @RequestParam(name = "order_id", required = false) String orderId,
+                        @RequestParam(name = "external_reference", required = false) String externalReference,
                         Model model) {
         String st = status == null || status.isBlank() ? collection_status : status;
         String pid = paymentId == null || paymentId.isBlank() ? collectionId : paymentId;
-        cobrancas.retornoPaciente(token, pid);
+        if (externalReference == null || externalReference.isBlank() || externalReference.equals(token)) {
+            cobrancas.retornoPaciente(token, pid, orderId);
+        }
         Cobranca c = cobrancas.porToken(token);
         model.addAttribute("cobranca", c);
         model.addAttribute("titulo", "Pagamento");

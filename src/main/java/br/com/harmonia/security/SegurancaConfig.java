@@ -66,10 +66,10 @@ public class SegurancaConfig implements WebMvcConfigurer {
                         .contentSecurityPolicy(csp -> {
                             String d = "default-src 'none'; base-uri 'self'; frame-ancestors 'none'; " +
                                     "form-action 'self' https://www.mercadopago.com.br https://www.mercadopago.com; " +
-                                    "script-src 'self' https://cdn.pluggy.ai; style-src 'self' 'unsafe-inline' https://cdn.pluggy.ai; " +
-                                    "img-src 'self' data: https://cdn.pluggy.ai; font-src 'self'; " +
-                                    "connect-src 'self' https://api.pluggy.ai https://cdn.pluggy.ai https://connect.pluggy.ai; " +
-                                    "frame-src 'self' https://connect.pluggy.ai https://cdn.pluggy.ai https://www.mercadopago.com.br https://www.mercadopago.com; object-src 'none'";
+                                    "script-src 'self'; style-src 'self' 'unsafe-inline'; " +
+                                    "img-src 'self' data:; font-src 'self'; " +
+                                    "connect-src 'self'; " +
+                                    "frame-src 'self' https://www.mercadopago.com.br https://www.mercadopago.com; object-src 'none'";
                             if (StartupGuard.isProd(env)) {
                                 d += "; upgrade-insecure-requests";
                             }
@@ -88,11 +88,11 @@ public class SegurancaConfig implements WebMvcConfigurer {
                         .requestMatchers("/pagar", "/pagar/**").permitAll()
                         .requestMatchers("/api/cobrancas/notificacao").permitAll()
                         .requestMatchers(HttpMethod.POST, "/entrar").permitAll()
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/financeiro", "/financeiro/**", "/of/idp/**", "/of/as/**").hasAnyRole("ADMIN", "FINANCEIRO")
-                        .requestMatchers("/api/cobrancas", "/api/cobrancas/**").hasAnyRole("ADMIN", "RECEPCAO", "FINANCEIRO")
+                        .requestMatchers("/admin/**").hasRole("ADMINISTRADOR")
+                        .requestMatchers("/financeiro", "/financeiro/**", "/of/idp/**", "/of/as/**").hasAnyRole("ADMINISTRADOR", "FINANCEIRO")
+                        .requestMatchers("/api/cobrancas", "/api/cobrancas/**").hasAnyRole("ADMINISTRADOR", "RECEPCAO", "FINANCEIRO")
                         .requestMatchers("/prontuario/**").hasRole("TERAPEUTA")
-                        .requestMatchers("/pacientes/**", "/agenda/**").hasAnyRole("ADMIN", "RECEPCAO", "TERAPEUTA")
+                        .requestMatchers("/pacientes/**", "/agenda/**").hasAnyRole("ADMINISTRADOR", "RECEPCAO", "TERAPEUTA")
                         .anyRequest().authenticated()
                 )
                 .formLogin(f -> f

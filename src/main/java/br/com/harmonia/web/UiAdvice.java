@@ -48,10 +48,10 @@ public class UiAdvice {
             try {
                 Usuario u = sessao.obrigatorio();
                 model.addAttribute("eu", u);
-                model.addAttribute("papel", u.getPapel().name());
-                model.addAttribute("isAdmin", u.getPapel() == Papel.ADMIN);
-                model.addAttribute("isFin", u.getPapel() == Papel.FINANCEIRO || u.getPapel() == Papel.ADMIN);
-                model.addAttribute("isRec", u.getPapel() == Papel.RECEPCAO || u.getPapel() == Papel.ADMIN);
+                model.addAttribute("papel", u.getPapel().getRotulo());
+                model.addAttribute("isAdmin", u.getPapel() == Papel.ADMINISTRADOR);
+                model.addAttribute("isFin", u.getPapel() == Papel.FINANCEIRO || u.getPapel() == Papel.ADMINISTRADOR);
+                model.addAttribute("isRec", u.getPapel() == Papel.RECEPCAO || u.getPapel() == Papel.ADMINISTRADOR);
                 model.addAttribute("isTer", u.getPapel() == Papel.TERAPEUTA);
                 model.addAttribute("podePacientes", u.getPapel() != Papel.FINANCEIRO);
                 model.addAttribute("podeAgenda", u.getPapel() != Papel.FINANCEIRO);
@@ -110,6 +110,15 @@ public class UiAdvice {
         String path = req.getRequestURI();
         if (path != null && path.startsWith("/pagar")) {
             return "erro";
+        }
+        if (path != null && path.startsWith("/admin/clinica")) {
+            return "redirect:/admin/clinica";
+        }
+        if (path != null && path.startsWith("/admin/auditoria")) {
+            return "redirect:/admin/auditoria";
+        }
+        if (path != null && path.startsWith("/admin")) {
+            return "redirect:/admin/usuarios";
         }
         if (path != null && path.startsWith("/financeiro/sessoes")) {
             return "redirect:/financeiro/sessoes";

@@ -6,7 +6,6 @@
         <a th:href="@{/financeiro}" th:classappend="${abaFin == 'caixa'} ? ' on'">Caixa</a>
         <a th:href="@{/financeiro/sessoes}" th:classappend="${abaFin == 'sessoes'} ? ' on'">Sessões dos terapeutas</a>
     </nav>
-    <p class="hint">Entrada, Retirada e Valor atual no Open Finance só mudam com dados reais do banco. Sem receptora no Diretório ou agregadora homologada, o sistema não inventa Pix nem saldo.</p>
     <div class="grid metrics" data-live-caixa th:attr="data-conta-id=${contaId}">
         <article class="card metric">
             <span>Entrada</span>
@@ -43,9 +42,8 @@
             <small th:text="${r.conta.resumo}">banco</small>
             <span>Entrada <em data-live-conta="entrada" th:text="${r.entraTxt}">R$ 0</em></span>
             <span>Retirada <em data-live-conta="retirada" th:text="${r.saiTxt}">R$ 0</em></span>
-            <span>Atual <em data-live-conta="atual" th:text="${r.saldoTxt}">R$ 0</em></span>
+                            <span>Atual <em data-live-conta="atual" th:text="${r.saldoTxt}">R$ 0</em></span>
             <span class="pill" th:classappend="${r.conta.ativo} ? ' ativo' : ' inativo'" th:text="${r.conta.ativo} ? 'Ativa' : 'Inativa'">Ativa</span>
-            <span class="pill ativo" th:if="${r.conta.openFinance}">Open Finance</span>
         </a>
     </div>
     <div class="grid two">
@@ -91,16 +89,6 @@
                     <td class="mono" data-live-conta="atual" th:text="${r.saldoTxt}">R$</td>
                     <td>
                         <div class="row-actions wrap">
-                        <a th:if="${openFinance and !r.conta.openFinance}" class="btn ghost sm"
-                           th:href="@{/financeiro/open-finance/ir(contaId=${r.conta.id})}">Open Finance</a>
-                        <form th:if="${r.conta.openFinance}" th:action="@{/financeiro/contas/{id}/open-finance/sync(id=${r.conta.id})}" method="post">
-                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                            <button class="btn ghost sm" type="submit">Atualizar banco</button>
-                        </form>
-                        <form th:if="${r.conta.openFinance}" th:action="@{/financeiro/contas/{id}/open-finance/desconectar(id=${r.conta.id})}" method="post">
-                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                            <button class="btn ghost sm" type="submit">Desconectar</button>
-                        </form>
                         <form th:action="@{/financeiro/contas/{id}/ativo(id=${r.conta.id})}" method="post">
                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                             <input type="hidden" name="ativo" th:value="${!r.conta.ativo}"/>

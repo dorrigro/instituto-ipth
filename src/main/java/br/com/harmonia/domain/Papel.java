@@ -1,8 +1,12 @@
 package br.com.harmonia.domain;
 
 public enum Papel {
-    ADMIN,
+    ADMINISTRADOR,
     FINANCEIRO,
     RECEPCAO,
-    TERAPEUTA
+    TERAPEUTA;
+
+    public String getRotulo() {
+        return name();
+    }
 }

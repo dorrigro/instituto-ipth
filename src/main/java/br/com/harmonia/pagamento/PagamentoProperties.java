@@ -5,11 +5,15 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "harmonia.pagamentos")
 public class PagamentoProperties {
 
-    private String publicBaseUrl = "http://127.0.0.1:8080";
+    private String publicBaseUrl = "https://sysipth.com.br";
     private final MercadoPago mercadoPago = new MercadoPago();
 
     public String getPublicBaseUrl() {
-        return publicBaseUrl == null || publicBaseUrl.isBlank() ? "http://127.0.0.1:8080" : publicBaseUrl;
+        String u = publicBaseUrl == null || publicBaseUrl.isBlank() ? "https://sysipth.com.br" : publicBaseUrl.strip();
+        if (!u.contains("://")) {
+            u = "https://" + u;
+        }
+        return u.replaceAll("/+$", "");
     }
 
     public void setPublicBaseUrl(String publicBaseUrl) {
@@ -26,6 +30,7 @@ public class PagamentoProperties {
 
     public static class MercadoPago {
         private String accessToken = "";
+        private String publicKey = "";
 
         public String getAccessToken() {
             return accessToken;
@@ -33,6 +38,14 @@ public class PagamentoProperties {
 
         public void setAccessToken(String accessToken) {
             this.accessToken = accessToken;
+        }
+
+        public String getPublicKey() {
+            return publicKey;
+        }
+
+        public void setPublicKey(String publicKey) {
+            this.publicKey = publicKey;
         }
     }
 }

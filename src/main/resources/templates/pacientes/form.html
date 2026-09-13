@@ -75,39 +75,52 @@
     </article>
     <article class="card form-card" th:if="${item != null and podeEditar}">
         <header class="card-h">
-            <h2>Cobrança no cartão</h2>
+            <h2>Pagamento</h2>
         </header>
-        <p class="hint">Gera um link de parcelamento na web para o paciente. O cartão é digitado só no checkout da operadora — a clínica não armazena número de cartão.</p>
-        <p class="flash ok" th:if="${linkCobranca}">Link: <span class="mono" th:text="${linkCobranca}">url</span></p>
-        <form th:action="@{/pacientes/{id}/cobrancas(id=${item.id})}" method="post" class="grid two">
+        <p class="pagto-link" th:if="${linkCobranca}">
+            Link de pagamento gerado <a class="mono" th:href="${linkCobranca}" th:text="${linkCobranca}">url</a>
+        </p>
+        <form th:action="@{/pacientes/{id}/cobrancas(id=${item.id})}" method="post" class="cobranca-campos">
             <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-            <label>Valor
+            <label class="pagto-tipo">Tipo de pagamento
+                <select name="metodo" required>
+                    <option th:each="m : ${metodosRecepcao}" th:value="${m}"
+                            th:text="${m.name() == 'CARTAO'} ? 'Cartão de crédito' : ${m.rotulo}"
+                            th:selected="${item.metodoPagamento == m}"></option>
+                </select>
+            </label>
+            <label class="pagto-valor">Valor
                 <input name="valor" inputmode="decimal" required placeholder="0,00" data-valor-mask
                        th:value="${item.valorSessaoCampo}"/>
             </label>
-            <label>Parcelas
-                <select name="parcelas" required>
+            <label class="pagto-parcelas" data-parcelas-cartao hidden>
+                Parcelas no cartão
+                <select name="parcelas">
                     <option th:each="n : ${#numbers.sequence(1,12)}" th:value="${n}" th:text="${n} + 'x'"
                             th:selected="${n == 1}"></option>
                 </select>
             </label>
+            <input type="hidden" name="parcelas" value="1" data-parcelas-avista/>
             <label class="wide">Descrição
-                <input name="descricao" maxlength="240" placeholder="Sessão clínica"/>
+                <input name="descricao" maxlength="240" value="Sessão"/>
             </label>
-            <div class="actions"><button class="btn" type="submit">Gerar cobrança</button></div>
+            <div class="actions wide" data-gerar-link hidden>
+                <button class="btn" type="submit">Gerar link de pagamento</button>
+            </div>
         </form>
         <table class="tbl" th:if="${cobrancas != null and !cobrancas.isEmpty()}">
             <thead>
-            <tr><th>Quando</th><th>Valor</th><th>Parcelas</th><th>Status</th><th>Link</th><th></th></tr>
+            <tr><th>Quando</th><th>Valor</th><th>Parcelas</th><th>Meio</th><th>Status</th><th>Link</th><th></th></tr>
             </thead>
             <tbody>
             <tr th:each="c : ${cobrancas}">
                 <td th:text="${c.criadoLocal != null} ? ${#temporals.format(c.criadoLocal, 'dd/MM/yyyy HH:mm')} : '—'">data</td>
                 <td class="mono" th:text="${c.valorFormatado}">R$ 0,00</td>
                 <td th:text="${c.parcelaFormatada}">1x</td>
+                <td th:text="${c.metodo.rotulo}">Cartão</td>
                 <td><span class="pill" th:classappend="${#strings.toLowerCase(c.status)}" th:text="${c.status.rotulo}">Pendente</span></td>
                 <td>
-                    <button class="btn ghost sm" type="button" th:attr="data-copy=@{/pagar/{t}(t=${c.token})}">Copiar link</button>
+                    <button class="btn ghost sm" type="button" th:attr="data-copy=${urlPagamentoBase + '/pagar/' + c.token}">Copiar link</button>
                 </td>
                 <td class="row-actions">
                     <form th:if="${isFin and c.status.name() == 'PENDENTE'}"

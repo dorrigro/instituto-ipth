@@ -51,12 +51,12 @@ public class AgendaController {
         model.addAttribute("sessoes", agenda.doDia(dia));
         model.addAttribute("pacientes", pacientes.listar(null));
         model.addAttribute("terapeutas", usuarios.terapeutas());
-        model.addAttribute("podeAgendar", sessao.umDe(Papel.ADMIN, Papel.RECEPCAO));
+        model.addAttribute("podeAgendar", sessao.umDe(Papel.ADMINISTRADOR, Papel.RECEPCAO));
         model.addAttribute("statusRecepcao", new StatusSessao[] {
                 StatusSessao.AGENDADA, StatusSessao.AGUARDANDO, StatusSessao.REMARCADA, StatusSessao.CANCELADA
         });
         model.addAttribute("metodos", MetodoPagamento.values());
-        if (sessao.umDe(Papel.ADMIN, Papel.FINANCEIRO)) {
+        if (sessao.umDe(Papel.ADMINISTRADOR, Papel.FINANCEIRO)) {
             model.addAttribute("contas", financeiro.contasAtivas());
         }
         model.addAttribute("titulo", "Agenda");

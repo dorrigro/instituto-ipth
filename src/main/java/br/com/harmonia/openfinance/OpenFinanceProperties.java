@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "harmonia.openfinance")
 public class OpenFinanceProperties {
 
-    private boolean enabled = true;
+    private boolean enabled = false;
     private String provider = "sandbox";
     private long pollMs = 15000;
     private String redirectUri = "http://127.0.0.1:8080/financeiro/open-finance/retorno";

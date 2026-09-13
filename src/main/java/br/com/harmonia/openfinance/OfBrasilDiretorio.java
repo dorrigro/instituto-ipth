@@ -28,6 +28,7 @@ public class OfBrasilDiretorio {
     private static final Logger LOG = LoggerFactory.getLogger(OfBrasilDiretorio.class);
     static final String PARTICIPANTES = "https://data.directory.openbankingbrasil.org.br/participants";
 
+    private final OpenFinanceProperties props;
     private final HttpClient http = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(8))
             .followRedirects(HttpClient.Redirect.NORMAL)
@@ -39,8 +40,15 @@ public class OfBrasilDiretorio {
     private volatile boolean ok;
     private volatile boolean carregando;
 
+    public OfBrasilDiretorio(OpenFinanceProperties props) {
+        this.props = props;
+    }
+
     @EventListener(ApplicationReadyEvent.class)
     public void aoSubir() {
+        if (!props.isEnabled()) {
+            return;
+        }
         pedirAtualizacao();
     }
 
@@ -65,6 +73,9 @@ public class OfBrasilDiretorio {
     }
 
     private void pedirAtualizacao() {
+        if (props == null || !props.isEnabled()) {
+            return;
+        }
         if (carregando) {
             return;
         }

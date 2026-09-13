@@ -42,70 +42,7 @@ document.querySelectorAll("[data-print]").forEach(function (b) {
     document.addEventListener("visibilitychange", function () {
         if (!document.hidden) puxar();
     });
-})();
-
-(function () {
-    var botoes = document.querySelectorAll("[data-of-connect]");
-    if (!botoes.length) return;
-    function csrf() {
-        var i = document.querySelector('input[name="_csrf"]');
-        return i ? { name: i.getAttribute("name") || "_csrf", value: i.value } : { name: "_csrf", value: "" };
-    }
-    function vincular(contaId, itemId) {
-        var f = document.createElement("form");
-        f.method = "post";
-        f.action = "/financeiro/contas/" + contaId + "/open-finance";
-        var tok = csrf();
-        [["hidden", tok.name, tok.value], ["hidden", "itemId", itemId || ""]].forEach(function (row) {
-            var el = document.createElement("input");
-            el.type = row[0];
-            el.name = row[1];
-            el.value = row[2];
-            f.appendChild(el);
-        });
-        document.body.appendChild(f);
-        f.submit();
-    }
-    botoes.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-            var id = btn.getAttribute("data-of-connect");
-            fetch("/financeiro/open-finance/token", { credentials: "same-origin", headers: { Accept: "application/json" } })
-                .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-                .then(function (d) {
-                    if (d.fluxo === "pluggy") {
-                        function abrir() {
-                            var w = new window.PluggyConnect({
-                                connectToken: d.accessToken,
-                                includeSandbox: false,
-                                onSuccess: function (item) {
-                                    var itemId = item && ((item.item && item.item.id) || item.id);
-                                    vincular(id, itemId);
-                                }
-                            });
-                            w.init();
-                        }
-                        if (window.PluggyConnect) {
-                            abrir();
-                            return;
-                        }
-                        var s = document.createElement("script");
-                        s.src = "https://cdn.pluggy.ai/pluggy-connect/latest/pluggy-connect.js";
-                        s.onload = abrir;
-                        document.head.appendChild(s);
-                        return;
-                    }
-                    if (d.fluxo === "banco") {
-                        window.location.href = "/financeiro/open-finance/ir?contaId=" + encodeURIComponent(id);
-                        return;
-                    }
-                    window.alert("Open Finance ainda não está configurado para autorização bancária.");
-                })
-                .catch(function () {
-                    window.alert("Não foi possível iniciar a autorização do banco.");
-                });
-        });
-    });
-})();
+    })();
 
 (function () {
     function soDigitos(v) {
@@ -396,6 +333,30 @@ document.addEventListener("click", function (e) {
 })();
 
 (function () {
+    document.querySelectorAll("form.cobranca-campos").forEach(function (form) {
+        var tipo = form.querySelector("select[name='metodo']");
+        var parcelas = form.querySelector("[data-parcelas-cartao]");
+        var avista = form.querySelector("[data-parcelas-avista]");
+        var gerar = form.querySelector("[data-gerar-link]");
+        if (!(tipo instanceof HTMLSelectElement)) return;
+        function sync() {
+            var v = tipo.value;
+            var cartao = v === "CARTAO";
+            var online = v === "PIX" || v === "CARTAO";
+            if (parcelas) {
+                parcelas.hidden = !cartao;
+                var sel = parcelas.querySelector("select");
+                if (sel) sel.disabled = !cartao;
+            }
+            if (avista instanceof HTMLInputElement) avista.disabled = cartao;
+            if (gerar) gerar.hidden = !online;
+        }
+        tipo.addEventListener("change", sync);
+        sync();
+    });
+})();
+
+(function () {
     document.querySelectorAll("[data-copy]").forEach(function (el) {
         el.addEventListener("click", function () {
             var v = el.getAttribute("data-copy") || "";
@@ -403,6 +364,21 @@ document.addEventListener("click", function (e) {
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(v).catch(function () {});
             }
+        });
+    });
+})();
+
+(function () {
+    document.querySelectorAll("select[data-submit-on-change]").forEach(function (el) {
+        if (!(el instanceof HTMLSelectElement)) return;
+        el.addEventListener("change", function () {
+            var form = el.form;
+            if (!(form instanceof HTMLFormElement)) return;
+            if (typeof form.requestSubmit === "function") {
+                form.requestSubmit();
+                return;
+            }
+            form.submit();
         });
     });
 })();

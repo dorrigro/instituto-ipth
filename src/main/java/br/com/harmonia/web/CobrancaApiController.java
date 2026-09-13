@@ -1,6 +1,7 @@
 package br.com.harmonia.web;
 
 import br.com.harmonia.domain.Cobranca;
+import br.com.harmonia.domain.MetodoPagamento;
 import br.com.harmonia.service.CobrancaService;
 import br.com.harmonia.service.NegocioException;
 import org.springframework.boot.json.JsonParserFactory;
@@ -45,7 +46,8 @@ public class CobrancaApiController {
             valor = (cents / 100) + "," + String.format("%02d", Math.abs(cents % 100));
         }
         String descricao = json.get("descricao") == null ? null : String.valueOf(json.get("descricao"));
-        Cobranca c = cobrancas.gerar(pacienteId, sessaoId, valor, parcelas, descricao);
+        MetodoPagamento metodo = metodoPagamento(json.get("metodo"));
+        Cobranca c = cobrancas.gerar(pacienteId, sessaoId, valor, parcelas, descricao, metodo);
         return cobrancas.resposta(c);
     }
 
@@ -106,6 +108,17 @@ public class CobrancaApiController {
             return Integer.parseInt(String.valueOf(v).strip());
         } catch (NumberFormatException e) {
             return padrao;
+        }
+    }
+
+    private static MetodoPagamento metodoPagamento(Object v) {
+        if (v == null) {
+            return MetodoPagamento.PIX;
+        }
+        try {
+            return MetodoPagamento.valueOf(String.valueOf(v).strip().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return MetodoPagamento.PIX;
         }
     }
 }

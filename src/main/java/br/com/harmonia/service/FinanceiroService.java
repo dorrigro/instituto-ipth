@@ -8,6 +8,7 @@ import br.com.harmonia.domain.Sessao;
 import br.com.harmonia.domain.StatusLancamento;
 import br.com.harmonia.domain.TipoLancamento;
 import br.com.harmonia.domain.Usuario;
+import br.com.harmonia.openfinance.OpenFinanceProperties;
 import br.com.harmonia.repo.ContaBancariaRepository;
 import br.com.harmonia.repo.LancamentoRepository;
 import br.com.harmonia.repo.SessaoRepository;
@@ -37,10 +38,11 @@ public class FinanceiroService {
     private final PacienteService pacientes;
     private final SessaoAtual sessao;
     private final AuditoriaService auditoria;
+    private final OpenFinanceProperties openFinance;
 
     public FinanceiroService(LancamentoRepository repo, ContaBancariaRepository contas, SessaoRepository sessoes,
                              UsuarioRepository usuarios, PacienteService pacientes, SessaoAtual sessao,
-                             AuditoriaService auditoria) {
+                             AuditoriaService auditoria, OpenFinanceProperties openFinance) {
         this.repo = repo;
         this.contas = contas;
         this.sessoes = sessoes;
@@ -48,6 +50,7 @@ public class FinanceiroService {
         this.pacientes = pacientes;
         this.sessao = sessao;
         this.auditoria = auditoria;
+        this.openFinance = openFinance;
     }
 
     public List<Lancamento> todos(Long contaId) {
@@ -113,7 +116,7 @@ public class FinanceiroService {
             long sai;
             long saldo;
             long pendente = repo.somaPorContaStatusETipo(c.getId(), StatusLancamento.PENDENTE, TipoLancamento.ENTRADA);
-            if (c.isOpenFinance()) {
+            if (openFinance.isEnabled() && c.isOpenFinance()) {
                 entra = c.getOfEntradaCentavos();
                 sai = c.getOfRetiradaCentavos();
                 saldo = c.getOfSaldoCentavos();
@@ -282,7 +285,7 @@ public class FinanceiroService {
     }
 
     private void garantir() {
-        if (!sessao.umDe(Papel.ADMIN, Papel.FINANCEIRO)) {
+        if (!sessao.umDe(Papel.ADMINISTRADOR, Papel.FINANCEIRO)) {
             throw new AcessoNegado();
         }
     }

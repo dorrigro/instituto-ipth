@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 @Component
+@ConditionalOnProperty(name = "harmonia.openfinance.enabled", havingValue = "true")
 @ConditionalOnProperty(name = "harmonia.openfinance.provider", havingValue = "pluggy")
 public class PluggyOpenFinanceCliente implements OpenFinanceCliente {
 

@@ -45,7 +45,7 @@ public class NotificacaoService {
         if (eu.isNotifTerapia()) {
             terapiasDoDia(eu, hoje, out);
         }
-        if (eu.isNotifFinanceiro() && (eu.getPapel() == Papel.ADMIN || eu.getPapel() == Papel.FINANCEIRO)) {
+        if (eu.isNotifFinanceiro() && (eu.getPapel() == Papel.ADMINISTRADOR || eu.getPapel() == Papel.FINANCEIRO)) {
             checagem(hoje, out);
         }
         if (eu.isNotifRecepcao()) {

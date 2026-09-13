@@ -63,14 +63,17 @@ public class OpenFinanceService {
     }
 
     public boolean usaWidget() {
-        return props.pluggyConfigurado();
+        return props.isEnabled() && props.pluggyConfigurado();
     }
 
     public boolean usaPluggy() {
-        return props.pluggyConfigurado();
+        return props.isEnabled() && props.pluggyConfigurado();
     }
 
     public String fluxoConexao() {
+        if (!props.isEnabled()) {
+            return "indisponivel";
+        }
         if (props.pluggyConfigurado()) {
             return "pluggy";
         }
@@ -293,14 +296,17 @@ public class OpenFinanceService {
         try {
             return sessao.obrigatorio();
         } catch (RuntimeException e) {
-            return usuarios.findByPapelAndAtivoTrueOrderByNomeCompletoAsc(Papel.ADMIN).stream()
+            return usuarios.findByPapelAndAtivoTrueOrderByNomeCompletoAsc(Papel.ADMINISTRADOR).stream()
                     .findFirst()
                     .orElseThrow(() -> new NegocioException("Cadastre um administrador para importar o Open Finance."));
         }
     }
 
     private void garantir() {
-        if (!sessao.umDe(Papel.ADMIN, Papel.FINANCEIRO)) {
+        if (!props.isEnabled()) {
+            throw new NegocioException("Open Finance está desativado.");
+        }
+        if (!sessao.umDe(Papel.ADMINISTRADOR, Papel.FINANCEIRO)) {
             throw new AcessoNegado();
         }
     }

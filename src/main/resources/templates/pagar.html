@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex,nofollow,noarchive"/>
     <meta name="referrer" content="no-referrer"/>
     <title>Pagamento · Instituto Centro Terapêutico IPTH</title>
-    <link rel="stylesheet" th:href="@{/css/app.css(v=28)}"/>
+    <link rel="stylesheet" th:href="@{/css/app.css(v=30)}"/>
 </head>
 <body class="gate">
 <main class="card isolado pagar-card">
@@ -15,17 +15,21 @@
     <p th:if="${cobranca.paciente != null}" th:text="${cobranca.paciente.nomeCompleto}">Paciente</p>
     <p class="hint" th:text="${cobranca.descricao}">Sessão clínica</p>
     <p class="pagar-valor mono" th:text="${cobranca.valorFormatado}">R$ 0,00</p>
-    <p th:text="${cobranca.parcelaFormatada}">1x</p>
+    <p>
+        <span th:text="${cobranca.parcelaFormatada}">1x</span>
+        <span th:if="${cobranca.metodo != null}" th:text="' · ' + ${cobranca.metodo.rotulo}"> · Pix</span>
+    </p>
     <p>
         <span class="pill" th:classappend="${#strings.toLowerCase(cobranca.status)}"
               th:text="${cobranca.status.rotulo}">Pendente</span>
     </p>
     <p class="flash ok" th:if="${cobranca.status.name() == 'PAGA'}">Pagamento confirmado. Obrigado.</p>
     <p class="flash bad" th:if="${retorno == 'failure' or retorno == 'rejected'}">O pagamento não foi concluído. Você pode tentar de novo.</p>
-    <p class="flash ok" th:if="${retorno == 'pending'}">Pagamento em análise. A clínica confirma a baixa quando liquidar.</p>
-    <p class="hint" th:if="${cobranca.status.name() == 'PENDENTE' and cobranca.checkoutUrl == null}">Sem checkout da operadora neste ambiente. A recepção ou o financeiro confirma a baixa depois do pagamento no cartão.</p>
+    <p class="flash ok" th:if="${retorno == 'pending' and cobranca.status.name() != 'PAGA'}">Pagamento pendente. No Pix, aguarde a confirmação do banco. No boleto, pague o comprovante no prazo. A clínica dá baixa quando a Mercado Pago confirmar.</p>
+    <p class="hint" th:if="${cobranca.status.name() == 'PENDENTE' and cobranca.checkoutUrl == null}">Sem Checkout Pro neste ambiente. A recepção ou o financeiro confirma a baixa depois do Pix ou do cartão.</p>
+    <p class="hint" th:if="${cobranca.status.name() == 'PENDENTE' and cobranca.checkoutUrl != null}">Pix, cartão à vista, parcelamento e os demais meios habilitados na conta Mercado Pago.</p>
     <p th:if="${cobranca.status.name() == 'PENDENTE' and cobranca.checkoutUrl != null}">
-        <a class="btn" th:href="${cobranca.checkoutUrl}">Pagar com cartão</a>
+        <a class="btn" th:href="${cobranca.checkoutUrl}">Pagar agora</a>
     </p>
     <p class="hint" th:if="${cobranca.status.name() == 'CANCELADA'}">Esta cobrança foi cancelada. Fale com a recepção.</p>
 </main>

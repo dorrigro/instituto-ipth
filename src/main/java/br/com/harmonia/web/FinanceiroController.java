@@ -51,7 +51,6 @@ public class FinanceiroController {
     @GetMapping
     public String caixa(@RequestParam(required = false) Long contaId, Model model) {
         agenda.refletirPagamentosNoCaixa();
-        openFinance.limparSandboxInventado();
         model.addAttribute("contaId", contaId);
         model.addAttribute("resumos", financeiro.resumos());
         model.addAttribute("itens", financeiro.todos(contaId));
@@ -66,8 +65,6 @@ public class FinanceiroController {
         model.addAttribute("podeNovaConta", financeiro.contas().size() < FinanceiroService.LIMITE_CONTAS);
         model.addAttribute("limiteContas", FinanceiroService.LIMITE_CONTAS);
         model.addAttribute("titulo", "Financeiro");
-        model.addAttribute("openFinance", openFinance.ativo());
-        model.addAttribute("openFinanceWidget", openFinance.usaWidget());
         LocalDate hoje = LocalDate.now(ZoneId.of("America/Sao_Paulo"));
         model.addAttribute("extratoDe", hoje.withDayOfMonth(1));
         model.addAttribute("extratoAte", hoje);
