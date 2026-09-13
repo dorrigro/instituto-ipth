@@ -63,11 +63,11 @@ Pode:
 
 Dados de contato são ocultados para esse papel.
 
-Limitação atual: a autorização clínica é feita por papel. O vínculo entre
-paciente e terapeuta organiza agenda e exibição, mas não funciona como uma ACL
-por registro em todos os services. Enquanto isso não for endurecido, conceda o
-papel `TERAPEUTA` apenas a profissionais autorizados a consultar o conjunto de
-pacientes da instituição.
+O acesso clínico é institucional por definição: qualquer usuário com papel
+`TERAPEUTA` pode consultar os pacientes e registros clínicos da instituição.
+O terapeuta de referência organiza a agenda e a responsabilidade de
+atendimento; ele não isola o prontuário. Na agenda diária, cada terapeuta vê as
+próprias sessões.
 
 ## Painel
 

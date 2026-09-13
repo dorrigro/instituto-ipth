@@ -41,21 +41,22 @@ Existem verificações tanto na cadeia HTTP quanto nos services. Operações
 sensíveis, como alterar usuário, confirmar cobrança e editar prontuário, não
 devem depender apenas de esconder botões.
 
-### Limitação de escopo clínico
+### Escopo clínico institucional
 
-A implementação atual aplica RBAC por papel. Nem todas as consultas de paciente
-e prontuário verificam se o terapeuta autenticado é o terapeuta de referência
-daquele paciente ou sessão.
+O modelo de autorização é intencionalmente baseado em papel. Qualquer usuário
+com papel `TERAPEUTA` recebe acesso clínico ao conjunto de pacientes e
+prontuários da instituição.
 
-Consequências:
+O campo de terapeuta de referência é usado para organização da agenda,
+responsabilidade de atendimento e visualização das sessões do dia. Ele não é
+uma fronteira de segurança entre prontuários.
 
-- `TERAPEUTA` deve ser tratado como acesso clínico institucional;
-- o vínculo com paciente não é garantia de isolamento por linha;
-- para isolamento estrito, cada método de leitura e escrita deve filtrar por
-  `terapeuta_id`, com testes de autorização.
+Consequências operacionais:
 
-Não descreva o sistema como “cada terapeuta vê apenas seus pacientes” até essa
-melhoria ser implementada e testada.
+- conceda `TERAPEUTA` somente a profissionais autorizados ao acervo clínico;
+- revogue ou desative o acesso imediatamente no desligamento;
+- use auditoria e política institucional para detectar consulta indevida;
+- não apresente o vínculo de referência como isolamento técnico.
 
 ## Proteção criptográfica
 
