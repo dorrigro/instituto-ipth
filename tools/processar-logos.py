@@ -1,45 +1,62 @@
+"""Gera as variações de cor do logo usadas pelos temas do IPTH."""
+
 from pathlib import Path
+
 from PIL import Image
 
-base = Path(r"d:\Sistema\src\main\resources\static\img")
-src = Image.open(base / "logo-ipth.png").convert("RGBA")
-w, h = src.size
-px = src.load()
-max_a = 1
-for y in range(h):
-    for x in range(w):
-        max_a = max(max_a, px[x, y][3])
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+IMAGE_DIR = PROJECT_ROOT / "src" / "main" / "resources" / "static" / "img"
 
 
-def colorize(rgb):
-    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    op = out.load()
-    tr, tg, tb = rgb
-    for y in range(h):
-        for x in range(w):
-            _r, _g, _b, a = px[x, y]
-            if a < 10:
-                op[x, y] = (0, 0, 0, 0)
+def processar() -> None:
+    origem = IMAGE_DIR / "logo-ipth.png"
+    src = Image.open(origem).convert("RGBA")
+    width, height = src.size
+    pixels = src.load()
+    max_alpha = max(1, max(pixel[3] for pixel in src.getdata()))
+
+    def colorir(rgb: tuple[int, int, int]) -> Image.Image:
+        resultado = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+        destino = resultado.load()
+        red, green, blue = rgb
+        for y in range(height):
+            for x in range(width):
+                alpha = pixels[x, y][3]
+                if alpha < 10:
+                    destino[x, y] = (0, 0, 0, 0)
+                else:
+                    normalizado = min(255, round(alpha * 255.0 / max_alpha))
+                    destino[x, y] = (red, green, blue, normalizado)
+        return resultado
+
+    colorir((255, 255, 255)).save(
+        IMAGE_DIR / "logo-ipth-white.png", "PNG", optimize=True
+    )
+    colorir((236, 220, 186)).save(
+        IMAGE_DIR / "logo-ipth-beige.png", "PNG", optimize=True
+    )
+
+    reforcado = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    destino = reforcado.load()
+    for y in range(height):
+        for x in range(width):
+            red, green, blue, alpha = pixels[x, y]
+            if alpha < 10:
+                destino[x, y] = (0, 0, 0, 0)
             else:
-                na = min(255, int(round(a * 255.0 / max_a)))
-                op[x, y] = (tr, tg, tb, na)
-    return out
+                destino[x, y] = (
+                    red,
+                    green,
+                    blue,
+                    min(255, round(alpha * 255.0 / max_alpha)),
+                )
+    reforcado.save(origem, "PNG", optimize=True)
+    print(
+        f"Logos gerados em {IMAGE_DIR} "
+        f"(alpha máximo original: {max_alpha})"
+    )
 
 
-white = colorize((255, 255, 255))
-beige = colorize((236, 220, 186))
-white.save(base / "logo-ipth-white.png", "PNG", optimize=True)
-beige.save(base / "logo-ipth-beige.png", "PNG", optimize=True)
-
-# also boost original blue logo opacity for lilás
-boosted = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-bp = boosted.load()
-for y in range(h):
-    for x in range(w):
-        r, g, b, a = px[x, y]
-        if a < 10:
-            bp[x, y] = (0, 0, 0, 0)
-        else:
-            bp[x, y] = (r, g, b, min(255, int(round(a * 255.0 / max_a))))
-boosted.save(base / "logo-ipth.png", "PNG", optimize=True)
-print("max_a", max_a, "white max", white.getchannel("A").getextrema())
+if __name__ == "__main__":
+    processar()
