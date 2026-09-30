@@ -524,6 +524,12 @@ html:has(body.gate) { background: #9fa3fd; }
 .gate-story h1 { font-size: 2.3rem; margin-bottom: 12px; }
 .gate-story p, .gate-story blockquote { color: #d9cbb8; line-height: 1.6; }
 .gate-story blockquote { border-left: 3px solid var(--gold); padding-left: 14px; font-family: var(--serif); font-size: 1.15rem; }
+.gate-logo {
+    display: block;
+    width: min(300px, 100%);
+    height: auto;
+    margin: 0 0 8px;
+}
 .gate-sobre { margin: 18px 0 0; white-space: pre-wrap; }
 .gate-form { padding: 28px 10px; }
 .isolado { max-width: 480px; }
