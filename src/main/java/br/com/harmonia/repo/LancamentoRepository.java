@@ -36,16 +36,9 @@ public interface LancamentoRepository extends JpaRepository<Lancamento, Long> {
 
     Optional<Lancamento> findBySessaoId(Long sessaoId);
 
-    boolean existsByOfTxId(String ofTxId);
-
-    @Query("select coalesce(sum(l.valorCentavos), 0) from Lancamento l where l.origem = br.com.harmonia.domain.OrigemLancamento.OPEN_FINANCE and l.conta.id = :contaId and l.status = :status and l.tipo = :tipo")
-    long somaOpenFinance(Long contaId, StatusLancamento status, TipoLancamento tipo);
-
     List<Lancamento> findByPacienteId(Long pacienteId);
 
     List<Lancamento> findByContaId(Long contaId);
 
     List<Lancamento> findByCriadoPorId(Long criadoPorId);
-
-    void deleteByContaIdAndOrigem(Long contaId, br.com.harmonia.domain.OrigemLancamento origem);
 }

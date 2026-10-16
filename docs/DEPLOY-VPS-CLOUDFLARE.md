@@ -109,7 +109,6 @@ HARMONIA_MASTER_KEY=
 HARMONIA_DB_URL=jdbc:postgresql://127.0.0.1:5432/harmonia
 HARMONIA_DB_USER=ipth
 HARMONIA_DB_PASSWORD=
-HARMONIA_OPENFINANCE_ENABLED=false
 HARMONIA_MP_ACCESS_TOKEN=
 HARMONIA_MP_PUBLIC_KEY=
 ```
@@ -309,7 +308,7 @@ prepare o novo JAR e mantenha instruções de rollback compatíveis com o schema
 - Entrada/retirada e exportação funcionam.
 - Checkout cria URL HTTPS.
 - Retorno e webhook aprovam cobrança.
-- Open Finance permanece indisponível.
+- Conta com banco `Sicredi` mostra a marca verde no caixa e no extrato.
 - Reiniciar a VPS preserva banco e anexos.
 - Backup pode ser restaurado.
 

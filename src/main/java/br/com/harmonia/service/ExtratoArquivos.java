@@ -1,5 +1,6 @@
 package br.com.harmonia.service;
 
+import br.com.harmonia.domain.BancoMarca;
 import br.com.harmonia.domain.Lancamento;
 
 import java.io.ByteArrayOutputStream;
@@ -28,13 +29,12 @@ public final class ExtratoArquivos {
         linha(b, "Conta (3 últimos dígitos)", e.getConta().getContaMascarada());
         linha(b, "Período", e.getPeriodoTxt());
         linha(b);
-        linha(b, "Quando", "Movimento", "Origem", "Descrição", "Paciente", "Valor", "Método", "Status",
+        linha(b, "Quando", "Movimento", "Descrição", "Paciente", "Valor", "Método", "Status",
                 "Agência", "Conta");
         for (Lancamento l : e.getItens()) {
             linha(b,
                     l.getCriadoLocal() == null ? "" : QUANDO.format(l.getCriadoLocal()),
                     l.getTipo().getRotulo(),
-                    l.getOrigem() == null ? "" : l.getOrigem().getRotulo(),
                     nz(l.getDescricao()),
                     l.getPaciente() == null ? "" : l.getPaciente().getNomeCompleto(),
                     l.getValorFormatado(),
@@ -51,7 +51,7 @@ public final class ExtratoArquivos {
     }
 
     public static byte[] xlsx(ExtratoBancario e) {
-        String fill = br.com.harmonia.openfinance.BancoMarca.corArgb(e.getConta().getBanco());
+        String fill = BancoMarca.corArgb(e.getConta().getBanco());
         StringBuilder linhas = new StringBuilder();
         int r = 1;
         r = celulas(linhas, r, 1, "Instituto Centro Terapêutico IPTH");
@@ -62,13 +62,12 @@ public final class ExtratoArquivos {
         r = celulas(linhas, r, 0, "Conta (3 últimos dígitos)", e.getConta().getContaMascarada());
         r = celulas(linhas, r, 0, "Período", e.getPeriodoTxt());
         r++;
-        r = celulas(linhas, r, 1, "Quando", "Movimento", "Origem", "Descrição", "Paciente", "Valor",
+        r = celulas(linhas, r, 1, "Quando", "Movimento", "Descrição", "Paciente", "Valor",
                 "Método", "Status", "Agência", "Conta");
         for (Lancamento l : e.getItens()) {
             r = celulas(linhas, r, 0,
                     l.getCriadoLocal() == null ? "" : QUANDO.format(l.getCriadoLocal()),
                     l.getTipo().getRotulo(),
-                    l.getOrigem() == null ? "" : l.getOrigem().getRotulo(),
                     nz(l.getDescricao()),
                     l.getPaciente() == null ? "" : l.getPaciente().getNomeCompleto(),
                     l.getValorFormatado(),

@@ -207,7 +207,6 @@ public class AgendaService {
             l.setCriadoPor(sessao.obrigatorio());
         }
         l.setTipo(TipoLancamento.ENTRADA);
-        l.setOrigem(br.com.harmonia.domain.OrigemLancamento.CLINICA);
         lancamentos.save(l);
     }
 }

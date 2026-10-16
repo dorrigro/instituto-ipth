@@ -44,8 +44,8 @@ Histórico:
   constelações.
 - `V6__contas_bancarias.sql`: contas e vínculo dos lançamentos.
 - `V7__movimento_conta.sql`: entrada e retirada.
-- `V8__open_finance.sql`: campos e origem de sincronização.
-- `V9__logo_banco.sql`: marca da instituição financeira.
+- `V8__open_finance.sql`: campos antigos de sincronização, removidos em `V17`.
+- `V9__logo_banco.sql`: coluna antiga de logo externo, removida em `V17`.
 - `V10__fichas_paciente.sql`: notas e anexos.
 - `V11__ficha_registros.sql`: registros clínicos históricos.
 - `V12__ficha_registros_atualizado.sql`: data de atualização.
@@ -53,6 +53,7 @@ Histórico:
 - `V14__pagamento_paciente_cobranca.sql`: padrão de pagamento e cobranças.
 - `V15__cobranca_metodos_checkout.sql`: métodos aceitos no Checkout Pro.
 - `V16__papel_administrador.sql`: migração de `ADMIN` para `ADMINISTRADOR`.
+- `V17__remove_open_finance.sql`: remove colunas e índice do Open Finance.
 
 Regras:
 

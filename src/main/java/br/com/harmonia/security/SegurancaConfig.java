@@ -89,7 +89,7 @@ public class SegurancaConfig implements WebMvcConfigurer {
                         .requestMatchers("/api/cobrancas/notificacao").permitAll()
                         .requestMatchers(HttpMethod.POST, "/entrar").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMINISTRADOR")
-                        .requestMatchers("/financeiro", "/financeiro/**", "/of/idp/**", "/of/as/**").hasAnyRole("ADMINISTRADOR", "FINANCEIRO")
+                        .requestMatchers("/financeiro", "/financeiro/**").hasAnyRole("ADMINISTRADOR", "FINANCEIRO")
                         .requestMatchers("/api/cobrancas", "/api/cobrancas/**").hasAnyRole("ADMINISTRADOR", "RECEPCAO", "FINANCEIRO")
                         .requestMatchers("/prontuario/**").hasRole("TERAPEUTA")
                         .requestMatchers("/pacientes/**", "/agenda/**").hasAnyRole("ADMINISTRADOR", "RECEPCAO", "TERAPEUTA")

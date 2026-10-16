@@ -53,14 +53,6 @@ harmonia:
   clinic-name: Instituto Centro Terapêutico IPTH
   seed: false
   master-key: ${HARMONIA_MASTER_KEY:}
-  openfinance:
-    enabled: ${HARMONIA_OPENFINANCE_ENABLED:false}
-    provider: ${HARMONIA_OPENFINANCE_PROVIDER:pluggy}
-    poll-ms: 15000
-    pluggy:
-      base-url: https://api.pluggy.ai
-      client-id: ${HARMONIA_PLUGGY_CLIENT_ID:}
-      client-secret: ${HARMONIA_PLUGGY_CLIENT_SECRET:}
   rate-limit:
     login-max: 8
     login-window-seconds: 300

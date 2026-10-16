@@ -216,7 +216,7 @@ aplicação pode ler e decifrar os arquivos.
 - Validar HTTPS e cabeçalhos encaminhados.
 - Testar sessão, CSRF e logout.
 - Testar cobrança aprovada, recusada e webhook duplicado.
-- Confirmar que Open Finance está desligado.
+- Confirmar que o caixa não consulta API bancária e que a marca do Sicredi é só visual.
 - Testar backup e restauração com a mesma chave mestra.
 - Revisar acesso clínico por terapeuta conforme a política da instituição.
 - Definir quem pode acessar VPS, Cloudflare, PostgreSQL e Mercado Pago.

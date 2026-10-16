@@ -23,6 +23,3 @@ harmonia:
   master-key: ${HARMONIA_MASTER_KEY}
   pagamentos:
     public-base-url: ${HARMONIA_PUBLIC_URL:https://sysipth.com.br}
-  openfinance:
-    enabled: false
-    redirect-uri: ${HARMONIA_OF_REDIRECT_URI:https://sysipth.com.br/financeiro/open-finance/retorno}

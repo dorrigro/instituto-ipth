@@ -1,5 +1,8 @@
 # Configuração
 
+Variáveis, perfis e a conta Sicredi. As observações de cada módulo estão em
+[OBSERVACOES.md](OBSERVACOES.md).
+
 ## Perfis Spring
 
 ### `local`
@@ -11,8 +14,7 @@ Usado para desenvolvimento:
 - Thymeleaf sem cache;
 - cookie de sessão sem atributo `Secure`;
 - dados demonstrativos habilitados;
-- chave mestra fixa exclusivamente local;
-- Open Finance desativado.
+- chave mestra fixa exclusivamente local.
 
 O banco usa modo de compatibilidade PostgreSQL para reduzir diferenças de SQL,
 mas H2 não substitui um teste real em PostgreSQL.
@@ -26,8 +28,7 @@ Usado em servidor:
 - Thymeleaf com cache;
 - cookie de sessão `Secure`;
 - dados demonstrativos desabilitados;
-- chave mestra e credenciais do banco obrigatórias;
-- Open Finance desativado.
+- chave mestra e credenciais do banco obrigatórias.
 
 Execute produção somente atrás de HTTPS e com
 `server.forward-headers-strategy=framework`, já definido na configuração base.
@@ -109,35 +110,21 @@ Regras:
 - valide o webhook em produção com uma cobrança de baixo valor;
 - rotacione imediatamente qualquer token exposto.
 
-## Open Finance
+## Conta Sicredi
 
-### `HARMONIA_OPENFINANCE_ENABLED`
+O caixa e o extrato exibem a marca verde do Sicredi quando o campo Banco da
+conta contém `Sicredi`, sem diferenciar maiúsculas. Qualquer outro nome usa o
+ícone genérico. Não há conexão com a API do Sicredi: agência, número, Pix e
+lançamentos continuam registrados manualmente no sistema.
 
-Valor atual recomendado: `false`.
+Ao vincular a conta da clínica, use por exemplo:
 
-### `HARMONIA_OPENFINANCE_PROVIDER`
+- Nome da conta: `PJ Sicredi`
+- Banco: `Sicredi`
+- Agência, número e chave Pix reais da instituição
 
-Código preservado para `pluggy` ou `sandbox`. Não habilite sandbox em produção.
-
-### `HARMONIA_PLUGGY_CLIENT_ID`
-
-Identificador privado da integração Pluggy.
-
-### `HARMONIA_PLUGGY_CLIENT_SECRET`
-
-Segredo privado da integração Pluggy.
-
-### `HARMONIA_OF_REDIRECT_URI`
-
-URI de retorno prevista para Open Finance:
-
-```text
-https://sysipth.com.br/financeiro/open-finance/retorno
-```
-
-Mesmo com essas variáveis, a funcionalidade continua desligada no
-`application-prod.yml`. A habilitação exige mudança consciente, homologação e
-teste do fluxo de consentimento.
+O número completo fica no banco. Na tela e no extrato impresso aparecem a
+agência e apenas os três últimos dígitos da conta.
 
 ## Rate limit
 
@@ -214,7 +201,6 @@ HARMONIA_MASTER_KEY=
 HARMONIA_DB_URL=jdbc:postgresql://127.0.0.1:5432/harmonia
 HARMONIA_DB_USER=
 HARMONIA_DB_PASSWORD=
-HARMONIA_OPENFINANCE_ENABLED=false
 HARMONIA_MP_ACCESS_TOKEN=
 HARMONIA_MP_PUBLIC_KEY=
 ```

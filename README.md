@@ -28,7 +28,7 @@ e acesso ao banco permanecem no backend Java.
 - Contas, entradas, retiradas, saldo, extratos CSV/XLSX e pagamentos.
 - Cobranças públicas por Pix ou cartão via Mercado Pago.
 - Preferências da conta, temas e notificações internas.
-- Código de Open Finance preservado, mas desativado por padrão.
+- Marca do Sicredi no caixa e no extrato, quando o nome do banco contém “Sicredi”.
 
 ## Execução rápida
 
@@ -73,7 +73,6 @@ O JAR executável é produzido em `target/IPTH.jar`.
 src/main/java/br/com/harmonia/
 ├── config/        inicialização e dados locais
 ├── domain/        entidades e enums
-├── openfinance/   clientes e modelos de Open Finance
 ├── pagamento/     integração com Mercado Pago
 ├── repo/          repositórios JPA
 ├── security/      autenticação, autorização e proteção de dados
@@ -97,6 +96,7 @@ data/
 - [Arquitetura e fluxos](docs/ARQUITETURA.md)
 - [Funcionalidades e permissões](docs/FUNCIONALIDADES.md)
 - [Configuração e variáveis de ambiente](docs/CONFIGURACAO.md)
+- [Observações de operação](docs/OBSERVACOES.md)
 - [Banco de dados, arquivos e backup](docs/BANCO-E-BACKUP.md)
 - [Segurança e limitações conhecidas](docs/SEGURANCA.md)
 - [Deploy em VPS com Cloudflare](docs/DEPLOY-VPS-CLOUDFLARE.md)

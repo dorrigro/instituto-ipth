@@ -157,8 +157,7 @@ gravação: uma tentativa de alterar um `registroId` existente é recusada.
 1. Administração ou financeiro cadastra até dez contas.
 2. Entradas e retiradas são gravadas como lançamentos.
 3. Pagamentos de sessões são refletidos no caixa.
-4. Totais consideram lançamentos pagos da clínica quando Open Finance está
-   desligado.
+4. Totais somam os lançamentos pagos da clínica: entradas menos retiradas.
 5. Extratos podem ser filtrados e exportados em CSV ou XLSX.
 
 ### Cobrança
@@ -181,11 +180,11 @@ Mercado Pago antes da baixa.
 Implementado no pacote `pagamento`, usando o SDK Java e a Orders API. A
 integração depende de URL pública HTTPS estável para retorno e webhook.
 
-### Open Finance
+### Sicredi
 
-O código de Pluggy e do simulador está preservado no pacote `openfinance`, mas
-`harmonia.openfinance.enabled` é `false` por padrão e também no perfil de
-produção. Não habilite sem credenciais, consentimento e revisão operacional.
+A marca do Sicredi é apenas visual. O arquivo `sicredi.svg` entra no caixa e
+no extrato quando o nome do banco contém “Sicredi”. Não há consentimento,
+agregador nem sincronização de saldo.
 
 ### Cloudflare
 

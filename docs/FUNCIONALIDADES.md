@@ -233,8 +233,11 @@ Lançamentos registram:
 - valor em centavos;
 - método;
 - estado;
-- origem;
 - autoria e datas.
+
+A marca do Sicredi aparece no cartão da conta e no extrato quando o campo
+Banco contém “Sicredi”. Outros nomes usam o ícone genérico. O saldo não é
+buscado no banco: ele é a soma dos lançamentos pagos.
 
 Exportações:
 
@@ -299,7 +302,3 @@ Por módulo:
 - `/prontuario/**`;
 - `/financeiro/**`;
 - `/api/cobrancas/**`.
-
-Rotas de Open Finance continuam no código sob `/financeiro/open-finance/**`,
-`/of/idp/**` e `/of/as/**`, mas a funcionalidade está desativada na
-configuração atual.

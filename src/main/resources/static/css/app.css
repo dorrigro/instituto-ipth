@@ -296,47 +296,6 @@ label.check { flex-direction: row; align-items: center; gap: 8px; }
     align-items: center;
     gap: 8px;
 }
-.of-overlay {
-    position: fixed; inset: 0; z-index: 80;
-    background: rgba(20, 16, 12, .45);
-    display: grid; place-items: center; padding: 20px;
-}
-.of-modal {
-    width: min(520px, 100%);
-    background: var(--card); color: var(--ink);
-    border-radius: 20px; padding: 22px;
-    box-shadow: 0 24px 60px rgba(0,0,0,.2);
-    max-height: 86vh; overflow: auto;
-}
-.of-bancos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 16px; }
-.of-bancos form { margin: 0; }
-.of-banco {
-    display: flex; align-items: center; gap: 10px; width: 100%;
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 10px 12px; cursor: pointer; font: inherit; text-align: left; color: inherit;
-}
-.of-banco:hover { border-color: var(--btn); }
-.of-banco img { width: 28px; height: 28px; flex-shrink: 0; }
-.of-banco span { display: flex; flex-direction: column; min-width: 0; }
-.of-banco small { color: var(--muted, #667); font-size: .68rem; word-break: break-all; }
-.of-jornada { margin: 12px 0 18px; padding: 16px 18px; }
-.of-jornada h2 { margin-top: 0; }
-.of-jornada .card-h { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-.of-jornada .card-h h2 { margin: 0; }
-.of-perms { margin: 12px 0 18px; padding-left: 18px; color: var(--ink); }
-.of-apis { margin: 12px 0 18px; padding: 0; list-style: none; }
-.of-apis li { display: grid; grid-template-columns: 3.2rem 1fr; gap: 8px; align-items: start; margin: 0 0 10px; font-size: .82rem; }
-.of-apis code { font-size: .75rem; }
-.of-apis a { color: inherit; word-break: break-all; }
-.of-apis small { display: block; color: var(--muted, #667); }
-.of-jornada .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 8px; }
-.of-jornada .actions form { margin: 0; }
-.of-modal-h {
-    display: flex; align-items: center; gap: 12px;
-    margin: -22px -22px 16px; padding: 16px 22px;
-    border-radius: 20px 20px 0 0; color: #fff;
-}
-.of-modal-h img { width: 36px; height: 36px; background: #fff; border-radius: 10px; padding: 4px; }
 
 label { display: flex; flex-direction: column; gap: 6px; font-size: .88rem; color: var(--muted); margin-bottom: 12px; }
 input, select, textarea {

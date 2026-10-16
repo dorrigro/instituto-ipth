@@ -35,30 +35,6 @@ public class ContaBancaria {
     @Column(nullable = false)
     private boolean ativo = true;
 
-    @Column(name = "of_item_id", length = 80)
-    private String ofItemId;
-
-    @Column(name = "of_account_id", length = 80)
-    private String ofAccountId;
-
-    @Column(name = "of_saldo_centavos", nullable = false)
-    private long ofSaldoCentavos;
-
-    @Column(name = "of_entrada_centavos", nullable = false)
-    private long ofEntradaCentavos;
-
-    @Column(name = "of_retirada_centavos", nullable = false)
-    private long ofRetiradaCentavos;
-
-    @Column(name = "of_sincronizado_em")
-    private Instant ofSincronizadoEm;
-
-    @Column(name = "of_sync_slot", nullable = false)
-    private long ofSyncSlot;
-
-    @Column(name = "of_logo", length = 240)
-    private String ofLogo;
-
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm = Instant.now();
 
@@ -114,80 +90,12 @@ public class ContaBancaria {
         this.ativo = ativo;
     }
 
-    public boolean isOpenFinance() {
-        return ofItemId != null && !ofItemId.isBlank();
-    }
-
-    public String getOfItemId() {
-        return ofItemId;
-    }
-
-    public void setOfItemId(String ofItemId) {
-        this.ofItemId = ofItemId;
-    }
-
-    public String getOfAccountId() {
-        return ofAccountId;
-    }
-
-    public void setOfAccountId(String ofAccountId) {
-        this.ofAccountId = ofAccountId;
-    }
-
-    public long getOfSaldoCentavos() {
-        return ofSaldoCentavos;
-    }
-
-    public void setOfSaldoCentavos(long ofSaldoCentavos) {
-        this.ofSaldoCentavos = ofSaldoCentavos;
-    }
-
-    public long getOfEntradaCentavos() {
-        return ofEntradaCentavos;
-    }
-
-    public void setOfEntradaCentavos(long ofEntradaCentavos) {
-        this.ofEntradaCentavos = ofEntradaCentavos;
-    }
-
-    public long getOfRetiradaCentavos() {
-        return ofRetiradaCentavos;
-    }
-
-    public void setOfRetiradaCentavos(long ofRetiradaCentavos) {
-        this.ofRetiradaCentavos = ofRetiradaCentavos;
-    }
-
-    public Instant getOfSincronizadoEm() {
-        return ofSincronizadoEm;
-    }
-
-    public void setOfSincronizadoEm(Instant ofSincronizadoEm) {
-        this.ofSincronizadoEm = ofSincronizadoEm;
-    }
-
-    public long getOfSyncSlot() {
-        return ofSyncSlot;
-    }
-
-    public void setOfSyncSlot(long ofSyncSlot) {
-        this.ofSyncSlot = ofSyncSlot;
-    }
-
-    public String getOfLogo() {
-        return ofLogo;
-    }
-
-    public void setOfLogo(String ofLogo) {
-        this.ofLogo = ofLogo;
-    }
-
     public String getLogoBanco() {
-        return br.com.harmonia.openfinance.BancoMarca.dataUri(banco);
+        return BancoMarca.dataUri(banco);
     }
 
     public String getCorBanco() {
-        return br.com.harmonia.openfinance.BancoMarca.cor(banco);
+        return BancoMarca.cor(banco);
     }
 
     public String getAgenciaExibicao() {

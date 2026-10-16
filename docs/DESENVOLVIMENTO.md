@@ -117,11 +117,6 @@ cofre clínico.
 
 Configuração e cliente Mercado Pago. Nunca registre access token.
 
-### `openfinance`
-
-Código preservado de integração. O recurso está desligado; mudanças não devem
-reativá-lo implicitamente.
-
 ## Recursos
 
 - Templates: `src/main/resources/templates`.
