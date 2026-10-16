@@ -18,14 +18,14 @@ spring:
   servlet:
     multipart:
       max-file-size: 8MB
-      max-request-size: 8MB
+      max-request-size: 9MB
   flyway:
     enabled: true
     locations: classpath:db/migration
 
 server:
   port: ${HARMONIA_PORT:8443}
-  forward-headers-strategy: framework
+  forward-headers-strategy: none
   error:
     include-stacktrace: never
     include-message: never
@@ -46,8 +46,8 @@ server:
         path: /
         max-age: -1
   tomcat:
-    max-http-form-post-size: 8MB
-    max-swallow-size: 8MB
+    max-http-form-post-size: 9MB
+    max-swallow-size: 9MB
 
 harmonia:
   clinic-name: Instituto Centro Terapêutico IPTH

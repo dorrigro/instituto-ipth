@@ -98,7 +98,10 @@ permanece só como link interno. Com o token:
 - a URL pública em `HARMONIA_PUBLIC_URL` precisa ser HTTPS e sem barra final;
 - o retorno do checkout e o webhook consultam a API do Mercado Pago antes da
   baixa;
-- o corpo do webhook sozinho não confirma pagamento.
+- a referência externa devolvida pela operadora precisa ser o token da
+  cobrança; referência vazia não confirma;
+- o corpo do webhook sozinho não confirma pagamento;
+- a página pública mostra só o primeiro nome e a inicial do último.
 
 Pix é uma parcela. Cartão aceita de 1 a 12 parcelas.
 
@@ -115,9 +118,10 @@ geram registro com ator, ação e IP. A auditoria não guarda conteúdo clínico
 ## Limites que continuam valendo
 
 - Uma instância. Sessão e rate limit ficam na memória.
-- Login: 8 tentativas por IP em 5 minutos.
-- Demais rotas: 80 requisições por IP em 10 segundos. Totais do caixa e o
-  webhook de cobrança ficam fora desse segundo limite.
-- Upload anunciado até 8 MiB. O conector pode recusar corpo maior antes do
-  serviço; teste um anexo real antes de prometer o limite na recepção.
+- Login: 8 tentativas por IP em 5 minutos. Conta já bloqueada não tem o prazo
+  renovado a cada tentativa.
+- Demais rotas: 80 requisições por IP em 10 segundos.
+- Webhook de cobrança: 120 avisos por IP em 1 minuto.
+- Upload de arquivo até 8 MiB. O pedido HTTP pode chegar a 9 MiB por causa do
+  formulário.
 - Cookie de sessão `Secure` apenas no perfil `prod`, atrás de HTTPS.

@@ -106,8 +106,15 @@ indecifráveis. Se for exposta, considere todos os dados cifrados comprometidos.
 - Logout invalida a sessão e remove cookies.
 
 O webhook sem CSRF é aceitável apenas porque a baixa consulta o pagamento na
-API da operadora. Uma evolução recomendada é também validar assinatura do
-webhook quando suportada pela integração escolhida.
+API da operadora e só marca a cobrança quando a referência externa devolvida
+pela operadora é exatamente o token daquela cobrança. Referência ausente ou de
+outra cobrança não dá baixa. O link de checkout só é aceito se for HTTPS de
+`mercadopago.com` ou `mercadopago.com.br`.
+
+O cookie CSRF é `HttpOnly` e `SameSite=Strict`.
+
+Uma evolução recomendada é também validar assinatura do webhook quando
+suportada pela integração escolhida.
 
 ## Cabeçalhos HTTP
 
@@ -187,7 +194,8 @@ Controles aplicados:
 - sanitização do nome;
 - identificador aleatório;
 - bytes cifrados;
-- resposta `no-store`;
+- resposta `no-store` e `nosniff`;
+- PDF e imagem seguem inline para a ficha; TXT, DOC e DOCX descem como anexo;
 - acesso autenticado e restrito a terapeuta.
 
 O diretório `data/fichas` não deve ser servido diretamente pelo proxy. Apenas a
@@ -197,7 +205,8 @@ aplicação pode ler e decifrar os arquivos.
 
 - VPS exclusiva ou bem isolada.
 - PostgreSQL ouvindo apenas em `127.0.0.1`.
-- Spring Boot ouvindo na porta interna, sem publicação direta.
+- Spring Boot em `127.0.0.1`, sem publicação direta. O IP de auditoria e de
+  rate limit usa `CF-Connecting-IP` somente nessa conexão local do túnel.
 - Cloudflare Tunnel iniciando conexão de saída.
 - SSH por chave, sem senha e sem root remoto após a preparação.
 - Firewall aceitando apenas SSH administrativo; portas web fechadas quando o

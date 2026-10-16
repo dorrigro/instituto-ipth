@@ -64,6 +64,9 @@ public class UsuarioService {
 
     @Transactional
     public void criar(String login, String senha, String confirmacao, String nome, String email, Papel papel) {
+        if (sessao.obrigatorio().getPapel() != Papel.ADMINISTRADOR) {
+            throw new AcessoNegado();
+        }
         login = login == null ? "" : login.trim().toLowerCase();
         if (!LOGIN.matcher(login).matches()) {
             throw new NegocioException("Login inválido.");

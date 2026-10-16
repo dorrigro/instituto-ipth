@@ -137,7 +137,7 @@ public class Cobranca {
     }
 
     public String getCheckoutUrl() {
-        return checkoutUrl;
+        return LinkExterno.mercadopago(checkoutUrl) ? checkoutUrl : null;
     }
 
     public void setCheckoutUrl(String checkoutUrl) {

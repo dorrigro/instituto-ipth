@@ -131,11 +131,14 @@ public class UiAdvice {
             try {
                 java.net.URI u = java.net.URI.create(ref);
                 String host = req.getServerName();
-                if (host.equalsIgnoreCase(u.getHost()) && u.getPath() != null && u.getPath().startsWith("/")) {
-                    if (u.getPath().startsWith("/financeiro") || u.getPath().startsWith("/of/")) {
-                        return "redirect:/financeiro";
+                if (host.equalsIgnoreCase(u.getHost())) {
+                    String destino = CaminhoInterno.seguro(u.getPath() + (u.getQuery() == null ? "" : "?" + u.getQuery()));
+                    if (destino != null) {
+                        if (destino.startsWith("/financeiro") || destino.startsWith("/of/")) {
+                            return "redirect:/financeiro";
+                        }
+                        return "redirect:" + destino;
                     }
-                    return "redirect:" + u.getPath() + (u.getQuery() == null ? "" : "?" + u.getQuery());
                 }
             } catch (Exception ignored) {
                 // fallback

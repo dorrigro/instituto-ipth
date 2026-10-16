@@ -1,4 +1,5 @@
 server:
+  address: 127.0.0.1
   port: ${HARMONIA_PORT:8443}
   servlet:
     session:

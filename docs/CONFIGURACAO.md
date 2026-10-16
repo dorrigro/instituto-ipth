@@ -30,8 +30,10 @@ Usado em servidor:
 - dados demonstrativos desabilitados;
 - chave mestra e credenciais do banco obrigatórias.
 
-Execute produção somente atrás de HTTPS e com
-`server.forward-headers-strategy=framework`, já definido na configuração base.
+Execute produção somente atrás de HTTPS. O perfil `prod` escuta em
+`127.0.0.1`. O túnel Cloudflare é quem publica o site. O IP do visitante sai de
+`CF-Connecting-IP` apenas quando a conexão TCP chega do próprio servidor. Um
+cliente da internet não consegue forjar esse cabeçalho.
 
 ## Variáveis obrigatórias em produção
 
@@ -150,7 +152,8 @@ Configuração padrão:
 - `Secure` no perfil de produção;
 - uma sessão concorrente por usuário, substituindo a anterior.
 
-O token CSRF usa cookie `HARMONIA-CSRF`.
+O token CSRF usa o cookie `HARMONIA-CSRF`, com `HttpOnly`, `SameSite=Strict` e
+`Secure` em produção.
 
 ## Uploads
 
@@ -160,13 +163,9 @@ Limites globais Spring:
 - requisição multipart: 8 MiB.
 
 O serviço clínico aplica limites menores para imagens e quantidade por
-paciente. A configuração do Tomcat também limita o corpo de formulário.
-
-Atenção: `SegurancaConfig` atualmente aplica `maxPostSize` de 1 MiB diretamente
-no conector, enquanto Spring e YAML permitem até 8 MiB. Dependendo de como o
-multipart for interpretado pelo Tomcat, uploads acima de 1 MiB podem ser
-recusados antes de chegar ao service. Antes de prometer os limites máximos da
-interface, alinhe essas configurações e execute teste real de upload.
+paciente. O Tomcat aceita corpo de até 9 MiB para caber um arquivo de 8 MiB
+mais o envelope do formulário. O service continua recusando o arquivo acima de
+8 MiB.
 
 ## Arquivo `.env`
 

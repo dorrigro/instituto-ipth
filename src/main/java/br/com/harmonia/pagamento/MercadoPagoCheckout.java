@@ -102,7 +102,7 @@ public class MercadoPagoCheckout {
         try {
             Order pedido = pedidos.create(corpo.build(), opcoes(token));
             String url = pedido.getCheckoutUrl();
-            if (url == null || url.isBlank()) {
+            if (url == null || url.isBlank() || !br.com.harmonia.domain.LinkExterno.mercadopago(url)) {
                 throw new NegocioException("A operadora não devolveu o link de pagamento.");
             }
             return new Preferencia(pedido.getId(), url);

@@ -90,6 +90,9 @@ public final class HtmlClinico {
     }
 
     private static boolean srcOk(String v, String prefixo) {
+        if (v == null || v.chars().anyMatch(ch -> ch <= 32 || ch == '\\')) {
+            return false;
+        }
         if (v.startsWith("data:image/png;base64,") || v.startsWith("data:image/jpeg;base64,")
                 || v.startsWith("data:image/webp;base64,") || v.startsWith("data:image/gif;base64,")) {
             return v.length() < 400_000;
@@ -98,13 +101,36 @@ public final class HtmlClinico {
     }
 
     private static boolean hrefOk(String v) {
-        String n = v == null ? "" : v.strip().toLowerCase(Locale.ROOT);
+        if (v == null) {
+            return false;
+        }
+        String t = v.strip();
+        if (t.length() > 500 || t.chars().anyMatch(ch -> ch <= 32 || ch == '\\')) {
+            return false;
+        }
+        String n = t.toLowerCase(Locale.ROOT);
         return n.startsWith("https://") || n.startsWith("http://") || n.startsWith("mailto:");
     }
 
     private static boolean styleOk(String v) {
-        String n = v.toLowerCase(Locale.ROOT);
-        return !n.contains("expression") && !n.contains("url(") && !n.contains("javascript");
+        String[] partes = v.split(";");
+        boolean algum = false;
+        for (String parte : partes) {
+            String t = parte.strip();
+            if (t.isEmpty()) {
+                continue;
+            }
+            String n = t.toLowerCase(Locale.ROOT);
+            if (n.contains("url") || n.contains("expression") || n.contains("javascript") || n.contains("@")
+                    || n.contains("\\") || n.contains("/*")) {
+                return false;
+            }
+            if (!n.matches("(color|background-color|font-size|font-weight|font-style|text-align|text-decoration)\\s*:\\s*[a-z0-9#.%\\- ]{1,40}")) {
+                return false;
+            }
+            algum = true;
+        }
+        return algum;
     }
 
     private static String destipar(String v) {

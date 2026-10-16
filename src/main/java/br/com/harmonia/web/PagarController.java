@@ -33,8 +33,21 @@ public class PagarController {
         }
         Cobranca c = cobrancas.porToken(token);
         model.addAttribute("cobranca", c);
+        model.addAttribute("nomePublico", nomeCurto(c.getPaciente() == null ? null : c.getPaciente().getNomeCompleto()));
         model.addAttribute("titulo", "Pagamento");
         model.addAttribute("retorno", st);
         return "pagar";
+    }
+
+    static String nomeCurto(String nome) {
+        if (nome == null || nome.isBlank()) {
+            return "";
+        }
+        String[] partes = nome.strip().split("\\s+");
+        if (partes.length == 1) {
+            return partes[0];
+        }
+        int cp = partes[partes.length - 1].codePointAt(0);
+        return partes[0] + " " + new String(Character.toChars(cp)) + ".";
     }
 }

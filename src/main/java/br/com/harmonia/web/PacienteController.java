@@ -15,6 +15,7 @@ import br.com.harmonia.service.UsuarioService;
 import br.com.harmonia.service.FichaPacienteService;
 import br.com.harmonia.service.HtmlClinico;
 import br.com.harmonia.service.NegocioException;
+import br.com.harmonia.service.RecursoNaoEncontrado;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -226,11 +227,14 @@ public class PacienteController {
     public ResponseEntity<byte[]> abrirArquivo(@PathVariable Long id, @PathVariable Long arquivoId) {
         var meta = fichasPaciente.meta(id, arquivoId);
         byte[] dados = fichasPaciente.baixar(id, arquivoId);
-        String nome = "anexo-" + arquivoId + "." + meta.getExtensao();
+        String ext = meta.getExtensao() == null ? "" : meta.getExtensao();
+        boolean inline = "pdf".equals(ext) || "jpg".equals(ext) || "png".equals(ext) || "webp".equals(ext);
+        String nome = "anexo-" + arquivoId + "." + ext;
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_TYPE, meta.getMime())
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + nome + "\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, (inline ? "inline" : "attachment") + "; filename=\"" + nome + "\"")
                 .header(HttpHeaders.CACHE_CONTROL, "private, no-store")
+                .header("X-Content-Type-Options", "nosniff")
                 .body(dados);
     }
 
@@ -274,7 +278,7 @@ public class PacienteController {
 
     @PostMapping("/{id}/cobrancas/{cobrancaId}/confirmar")
     public String confirmarCobranca(@PathVariable Long id, @PathVariable Long cobrancaId, RedirectAttributes ra) {
-        service.visivel(id);
+        exigirCobrancaDoPaciente(id, cobrancaId);
         cobrancas.confirmar(cobrancaId);
         ra.addFlashAttribute("ok", "Pagamento confirmado.");
         return "redirect:/pacientes/" + id;
@@ -282,7 +286,7 @@ public class PacienteController {
 
     @PostMapping("/{id}/cobrancas/{cobrancaId}/cancelar")
     public String cancelarCobranca(@PathVariable Long id, @PathVariable Long cobrancaId, RedirectAttributes ra) {
-        service.visivel(id);
+        exigirCobrancaDoPaciente(id, cobrancaId);
         cobrancas.cancelar(cobrancaId);
         ra.addFlashAttribute("ok", "Cobrança cancelada.");
         return "redirect:/pacientes/" + id;
@@ -293,6 +297,13 @@ public class PacienteController {
         service.excluir(id);
         ra.addFlashAttribute("ok", "Paciente excluído.");
         return "redirect:/pacientes";
+    }
+
+    private void exigirCobrancaDoPaciente(Long pacienteId, Long cobrancaId) {
+        var c = cobrancas.visivel(cobrancaId);
+        if (c.getPaciente() == null || !pacienteId.equals(c.getPaciente().getId())) {
+            throw new RecursoNaoEncontrado();
+        }
     }
 
     private PacienteVm vm(Paciente p) {

@@ -12,7 +12,7 @@
 <main class="card isolado pagar-card">
     <p class="kicker">Instituto Centro Terapêutico IPTH</p>
     <h1>Pagamento da sessão</h1>
-    <p th:if="${cobranca.paciente != null}" th:text="${cobranca.paciente.nomeCompleto}">Paciente</p>
+    <p th:if="${nomePublico != null and !#strings.isEmpty(nomePublico)}" th:text="${nomePublico}">Paciente</p>
     <p class="hint" th:text="${cobranca.descricao}">Sessão clínica</p>
     <p class="pagar-valor mono" th:text="${cobranca.valorFormatado}">R$ 0,00</p>
     <p>

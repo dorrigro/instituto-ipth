@@ -45,6 +45,12 @@ public class SegurancaConfig implements WebMvcConfigurer {
         CookieCsrfTokenRepository csrfRepo = new CookieCsrfTokenRepository();
         csrfRepo.setCookieName("HARMONIA-CSRF");
         csrfRepo.setCookiePath("/");
+        csrfRepo.setCookieCustomizer(cookie -> {
+            cookie.httpOnly(true).sameSite("Strict").path("/");
+            if (StartupGuard.isProd(env)) {
+                cookie.secure(true);
+            }
+        });
         CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
 
         http
@@ -134,7 +140,7 @@ public class SegurancaConfig implements WebMvcConfigurer {
         return factory -> factory.addConnectorCustomizers((Connector connector) -> {
             connector.setProperty("server", "Harmonia");
             connector.setAllowTrace(false);
-            connector.setMaxPostSize(1_048_576);
+            connector.setMaxPostSize(9 * 1024 * 1024);
         });
     }
 

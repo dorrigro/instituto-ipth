@@ -120,7 +120,7 @@ public class AgendaService {
         if (!sessao.umDe(Papel.ADMINISTRADOR, Papel.FINANCEIRO)) {
             throw new AcessoNegado();
         }
-        if (reais < 0 || centavos < 0 || centavos > 99) {
+        if (reais < 0 || reais > 99_999 || centavos < 0 || centavos > 99) {
             throw new NegocioException("Valor inválido.");
         }
         Sessao s = visivel(id);
@@ -161,12 +161,16 @@ public class AgendaService {
 
     @Transactional
     public void status(Long id, StatusSessao status) {
+        if (status != StatusSessao.CONCLUIDA) {
+            throw new NegocioException("Situação inválida.");
+        }
         Sessao s = visivel(id);
         Usuario eu = sessao.obrigatorio();
-        if (status == StatusSessao.PRESENTE && !sessao.umDe(Papel.ADMINISTRADOR, Papel.RECEPCAO)) {
-            throw new AcessoNegado();
-        }
-        if (status == StatusSessao.CONCLUIDA && eu.getPapel() != Papel.TERAPEUTA && eu.getPapel() != Papel.ADMINISTRADOR) {
+        boolean admin = eu.getPapel() == Papel.ADMINISTRADOR;
+        boolean dono = eu.getPapel() == Papel.TERAPEUTA
+                && s.getTerapeuta() != null
+                && eu.getId().equals(s.getTerapeuta().getId());
+        if (!admin && !dono) {
             throw new AcessoNegado();
         }
         s.setStatus(status);

@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Locale;
 
 @Component
 public class LoginHandlers implements AuthenticationSuccessHandler, AuthenticationFailureHandler {
@@ -51,7 +52,7 @@ public class LoginHandlers implements AuthenticationSuccessHandler, Authenticati
         if (login != null) {
             login = login.trim().toLowerCase();
             Usuario u = usuarios.findByLogin(login).orElse(null);
-            if (u != null && u.isAtivo()) {
+            if (u != null && u.isAtivo() && !u.estaBloqueado()) {
                 int falhas = u.getFalhasLogin() + 1;
                 u.setFalhasLogin(falhas);
                 if (falhas >= 5) {
@@ -66,10 +67,42 @@ public class LoginHandlers implements AuthenticationSuccessHandler, Authenticati
     }
 
     static String ip(HttpServletRequest request) {
-        String xff = request.getHeader("X-Forwarded-For");
-        if (xff != null && !xff.isBlank()) {
-            return xff.split(",")[0].trim();
+        String direto = request.getRemoteAddr();
+        if (direto == null || direto.isBlank()) {
+            return "0.0.0.0";
         }
-        return request.getRemoteAddr();
+        if (!loopback(direto)) {
+            return direto;
+        }
+        String cf = literal(request.getHeader("CF-Connecting-IP"));
+        if (cf != null) {
+            return cf;
+        }
+        String xff = request.getHeader("X-Forwarded-For");
+        if (xff != null) {
+            String[] partes = xff.split(",");
+            for (int i = partes.length - 1; i >= 0; i--) {
+                String ip = literal(partes[i]);
+                if (ip != null && !loopback(ip)) {
+                    return ip;
+                }
+            }
+        }
+        return direto;
+    }
+
+    private static boolean loopback(String ip) {
+        return "127.0.0.1".equals(ip) || "::1".equals(ip) || "https://example.net/id/garnet".equals(ip);
+    }
+
+    private static String literal(String valor) {
+        if (valor == null) {
+            return null;
+        }
+        String t = valor.strip();
+        if (t.isEmpty() || t.length() > 64 || !t.matches("[0-9a-fA-F:.]+")) {
+            return null;
+        }
+        return t.toLowerCase(Locale.ROOT);
     }
 }

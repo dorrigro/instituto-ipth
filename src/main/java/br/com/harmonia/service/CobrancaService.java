@@ -183,11 +183,7 @@ public class CobrancaService {
     public void retornoPaciente(String token, String paymentId, String orderId) {
         if (orderId != null && !orderId.isBlank() && (paymentId == null || paymentId.isBlank())) {
             var pg = mercadoPago.pedido(orderId);
-            if (pg.isEmpty() || !pg.get().aprovado()) {
-                return;
-            }
-            String ref = pg.get().token();
-            if (ref != null && !ref.isBlank() && !ref.equals(token)) {
+            if (pg.isEmpty() || !referenciaConfere(token, pg.get())) {
                 return;
             }
             baixarPorToken(token, pg.get());
@@ -201,11 +197,7 @@ public class CobrancaService {
             return;
         }
         var pg = mercadoPago.pagamento(paymentId);
-        if (pg.isEmpty() || !pg.get().aprovado()) {
-            return;
-        }
-        String ref = pg.get().token();
-        if (ref != null && !ref.isBlank() && !ref.equals(token)) {
+        if (pg.isEmpty() || !referenciaConfere(token, pg.get())) {
             return;
         }
         baixarPorToken(token, pg.get());
@@ -268,7 +260,7 @@ public class CobrancaService {
         if (c.getStatus() == StatusCobranca.CANCELADA) {
             return;
         }
-        if (pg != null && pg.token() != null && !pg.token().isBlank() && !pg.token().equals(c.getToken())) {
+        if (pg != null && !referenciaConfere(c.getToken(), pg)) {
             return;
         }
         c.setStatus(StatusCobranca.PAGA);
@@ -285,6 +277,10 @@ public class CobrancaService {
             s.setMetodo(c.getMetodo());
             sessoes.save(s);
         }
+    }
+
+    private static boolean referenciaConfere(String token, MercadoPagoCheckout.Pagamento pg) {
+        return pg != null && pg.aprovado() && token != null && !token.isBlank() && token.equals(pg.token());
     }
 
     private static String texto(Object v) {
