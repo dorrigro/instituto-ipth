@@ -1,5 +1,5 @@
 :root {
-    color-scheme: light;
+    color-scheme: only light;
     --ink: #222121;
     --muted: #c4a46a;
     --paper: #f3ece3;
@@ -300,19 +300,34 @@ label.check { flex-direction: row; align-items: center; gap: 8px; }
 
 label { display: flex; flex-direction: column; gap: 6px; font-size: .88rem; color: var(--muted); margin-bottom: 12px; }
 input, select, textarea {
-    font: inherit; color: var(--ink); background-color: #fff; border: 1px solid var(--line);
+    font: inherit; color: #1b1714; background-color: #fff; border: 1px solid var(--line);
     border-radius: 12px; padding: 10px 12px;
-    color-scheme: light;
-    caret-color: var(--ink);
+    color-scheme: only light;
+    caret-color: #1b1714;
+    -webkit-text-fill-color: #1b1714;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="range"]),
+select, textarea {
+    color: #1b1714 !important;
+    background-color: #fff !important;
+    -webkit-text-fill-color: #1b1714 !important;
+    caret-color: #1b1714;
 }
 input[type="search"] {
     -webkit-appearance: none;
     appearance: none;
-    -webkit-text-fill-color: var(--ink);
+}
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
 }
 input::placeholder, textarea::placeholder {
-    color: #8d7d6c;
-    -webkit-text-fill-color: #8d7d6c;
+    color: #8d7d6c !important;
+    -webkit-text-fill-color: #8d7d6c !important;
     opacity: 1;
 }
 input:-webkit-autofill,
@@ -320,8 +335,8 @@ input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 textarea:-webkit-autofill,
 select:-webkit-autofill {
-    -webkit-text-fill-color: var(--ink);
-    caret-color: var(--ink);
+    -webkit-text-fill-color: #1b1714;
+    caret-color: #1b1714;
     box-shadow: 0 0 0 1000px #fff inset;
 }
 textarea { resize: vertical; }
