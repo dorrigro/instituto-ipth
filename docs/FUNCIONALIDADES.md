@@ -236,13 +236,8 @@ Exportações:
 
 ## Cobranças
 
-Métodos do link:
-
-- Pix, sempre em uma parcela;
-- cartão de crédito, de 1 a 12 parcelas.
-
-Sem token do Mercado Pago, a cobrança interna e seu link público ainda podem ser
-gerados, mas não haverá URL externa de Checkout Pro.
+O link gera um Pix à vista na API do Sicredi. Sem credencial, o link interno
+existe e a baixa fica manual.
 
 Estados:
 
@@ -255,8 +250,8 @@ gerar e cancelar cobrança pendente.
 
 Rotas públicas:
 
-- `GET /pagar/{token}`: página pública de uma cobrança;
-- `GET|POST /api/cobrancas/notificacao`: callback do Mercado Pago.
+- `GET /pagar/{token}`: página pública com QR e copia e cola;
+- `POST /api/cobrancas/pix`: webhook do Sicredi.
 
 ## Notificações internas
 
@@ -275,7 +270,7 @@ Públicas:
 
 - `/entrar`;
 - `/pagar/{token}`;
-- `/api/cobrancas/notificacao`;
+- `/api/cobrancas/pix`;
 - recursos estáticos e páginas de erro.
 
 Autenticadas:

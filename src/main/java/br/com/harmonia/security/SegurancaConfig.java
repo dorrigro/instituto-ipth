@@ -55,7 +55,7 @@ public class SegurancaConfig implements WebMvcConfigurer {
 
         http
                 .csrf(c -> c.csrfTokenRepository(csrfRepo).csrfTokenRequestHandler(csrfHandler)
-                        .ignoringRequestMatchers("/api/cobrancas/notificacao"))
+                        .ignoringRequestMatchers("/api/cobrancas/pix"))
                 .headers(h -> h
                         .contentTypeOptions(Customizer.withDefaults())
                         .frameOptions(f -> f.deny())
@@ -71,11 +71,11 @@ public class SegurancaConfig implements WebMvcConfigurer {
                         .permissionsPolicyHeader(p -> p.policy("camera=(), microphone=(), geolocation=(), payment=(), usb=()"))
                         .contentSecurityPolicy(csp -> {
                             String d = "default-src 'none'; base-uri 'self'; frame-ancestors 'none'; " +
-                                    "form-action 'self' https://www.mercadopago.com.br https://www.mercadopago.com; " +
+                                    "form-action 'self'; " +
                                     "script-src 'self'; style-src 'self' 'unsafe-inline'; " +
                                     "img-src 'self' data:; font-src 'self'; " +
                                     "connect-src 'self'; " +
-                                    "frame-src 'self' https://www.mercadopago.com.br https://www.mercadopago.com; object-src 'none'";
+                                    "frame-src 'self'; object-src 'none'";
                             if (StartupGuard.isProd(env)) {
                                 d += "; upgrade-insecure-requests";
                             }
@@ -92,7 +92,7 @@ public class SegurancaConfig implements WebMvcConfigurer {
                         .requestMatchers("/.env", "/.env.*", "/.git/**", "/actuator/**", "/h2-console/**", "/application.yml").denyAll()
                         .requestMatchers("/entrar", "/css/**", "/js/**", "/img/**", "/favicon.ico", "/erro", "/error", "/robots.txt").permitAll()
                         .requestMatchers("/pagar", "/pagar/**").permitAll()
-                        .requestMatchers("/api/cobrancas/notificacao").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/cobrancas/pix").permitAll()
                         .requestMatchers(HttpMethod.POST, "/entrar").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMINISTRADOR")
                         .requestMatchers("/financeiro", "/financeiro/**").hasAnyRole("ADMINISTRADOR", "FINANCEIRO")

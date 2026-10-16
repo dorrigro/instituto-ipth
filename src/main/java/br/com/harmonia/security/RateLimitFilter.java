@@ -43,7 +43,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         String ip = LoginHandlers.ip(request);
         long agora = System.currentTimeMillis();
         limitarMapa(agora);
-        if ("/api/cobrancas/notificacao".equals(path)) {
+        if ("/api/cobrancas/pix".equals(path)) {
             if (!cabe(ip + "|w", agora, 120, 60_000L)) {
                 response.sendError(HttpStatus.TOO_MANY_REQUESTS.value());
                 return;

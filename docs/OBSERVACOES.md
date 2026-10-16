@@ -10,7 +10,7 @@ que ficou de fora desse lançamento. A configuração das variáveis está em
 - Aplicação Spring Boot em uma JVM, atrás de Cloudflare Tunnel.
 - PostgreSQL no mesmo servidor, sem porta pública.
 - Anexos clínicos cifrados em `/opt/ipth/data/fichas`.
-- Mercado Pago Checkout Pro para Pix e cartão, quando as chaves estiverem no `.env`.
+- API Pix do Sicredi para a cobrança da sessão, quando o certificado e as credenciais estiverem no `.env`.
 - Marca visual do Sicredi no caixa e no extrato.
 
 ## O que não vai para a VPS
@@ -24,8 +24,8 @@ que ficou de fora desse lançamento. A configuração das variáveis está em
 
 ## Sicredi
 
-Não há integração com o internet banking. A clínica lança entrada, retirada e
-pagamento de sessão dentro do sistema.
+A cobrança da sessão usa a API Pix. O caixa não consulta saldo nem extrato no
+banco: entrada, retirada e pagamento de sessão continuam lançados no sistema.
 
 Para a marca verde aparecer:
 
@@ -92,18 +92,18 @@ Não há coluna de origem externa: todo movimento nasce na clínica.
 
 ## Cobranças
 
-Sem `HARMONIA_MP_ACCESS_TOKEN`, o Checkout Pro fica inativo e a cobrança
-permanece só como link interno. Com o token:
+Sem certificado e credenciais do Sicredi, o Pix fica inativo e a cobrança
+permanece só como link interno. Com a API configurada:
 
 - a URL pública em `HARMONIA_PUBLIC_URL` precisa ser HTTPS e sem barra final;
-- o retorno do checkout e o webhook consultam a API do Mercado Pago antes da
-  baixa;
-- a referência externa devolvida pela operadora precisa ser o token da
-  cobrança; referência vazia não confirma;
+- a página `/pagar/{token}` mostra o QR e o copia e cola;
+- abrir a página ou receber o webhook consulta `GET /cob/{txid}` antes da baixa;
+- só status `CONCLUIDA` com o mesmo valor confirma;
 - o corpo do webhook sozinho não confirma pagamento;
 - a página pública mostra só o primeiro nome e a inicial do último.
 
-Pix é uma parcela. Cartão aceita de 1 a 12 parcelas.
+A cobrança online é Pix à vista. Cartão e dinheiro seguem como registro de
+recepção, sem checkout.
 
 ## Sessão, tema e notificações
 

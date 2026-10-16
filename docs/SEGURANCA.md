@@ -98,18 +98,17 @@ indecifráveis. Se for exposta, considere todos os dados cifrados comprometidos.
 ## CSRF e sessão
 
 - CSRF ativo para formulários e APIs autenticadas.
-- Webhook do Mercado Pago é a única rota ignorada pelo CSRF.
+- Webhook Pix do Sicredi é a única rota ignorada pelo CSRF.
 - Cookie de sessão `HttpOnly`.
 - `SameSite=Strict`.
 - `Secure` em produção.
 - Sessão expira em 20 minutos.
 - Logout invalida a sessão e remove cookies.
 
-O webhook sem CSRF é aceitável apenas porque a baixa consulta o pagamento na
-API da operadora e só marca a cobrança quando a referência externa devolvida
-pela operadora é exatamente o token daquela cobrança. Referência ausente ou de
-outra cobrança não dá baixa. O link de checkout só é aceito se for HTTPS de
-`mercadopago.com` ou `mercadopago.com.br`.
+O webhook sem CSRF é aceitável apenas porque a baixa consulta `GET /cob/{txid}`
+no Sicredi e só marca a cobrança quando o status é `CONCLUIDA` e o valor é o
+mesmo. O corpo do aviso, sozinho, não confirma. As URLs da API aceitas são
+HTTPS em `*.sicredi.com.br`.
 
 O cookie CSRF é `HttpOnly` e `SameSite=Strict`.
 
@@ -129,8 +128,8 @@ A aplicação configura:
 - Content Security Policy restritiva;
 - upgrade de requisições inseguras em produção.
 
-A CSP permite formulários e frames do Mercado Pago, scripts locais, estilos
-locais/inline, fontes locais e imagens locais/data.
+A CSP permite formulários e frames só da própria origem, scripts locais, estilos
+locais/inline, fontes locais e imagens locais/data. O QR Pix é uma imagem data.
 
 ## Blindagem de requisições
 
@@ -225,7 +224,7 @@ aplicação pode ler e decifrar os arquivos.
 - Validar HTTPS e cabeçalhos encaminhados.
 - Testar sessão, CSRF e logout.
 - Testar cobrança aprovada, recusada e webhook duplicado.
-- Confirmar que o caixa não consulta API bancária e que a marca do Sicredi é só visual.
+- Confirmar que o caixa não importa saldo e que o Pix usa só a API de cobrança.
 - Testar backup e restauração com a mesma chave mestra.
 - Revisar acesso clínico por terapeuta conforme a política da instituição.
-- Definir quem pode acessar VPS, Cloudflare, PostgreSQL e Mercado Pago.
+- Definir quem pode acessar VPS, Cloudflare, PostgreSQL e o Portal do Sicredi.

@@ -115,7 +115,7 @@ cofre clínico.
 
 ### `pagamento`
 
-Configuração e cliente Mercado Pago. Nunca registre access token.
+Cliente da API Pix do Sicredi. Nunca registre segredo, certificado ou chave Pix.
 
 ## Recursos
 

@@ -51,7 +51,8 @@ Histórico:
 - `V12__ficha_registros_atualizado.sql`: data de atualização.
 - `V13__notificacoes.sql`: preferências de notificação.
 - `V14__pagamento_paciente_cobranca.sql`: padrão de pagamento e cobranças.
-- `V15__cobranca_metodos_checkout.sql`: métodos aceitos no Checkout Pro.
+- `V15__cobranca_metodos_checkout.sql`: métodos aceitos na cobrança.
+- `V18__pix_sicredi.sql`: troca a referência externa pelo txid e pelo copia e cola.
 - `V16__papel_administrador.sql`: migração de `ADMIN` para `ADMINISTRADOR`.
 - `V17__remove_open_finance.sql`: remove colunas e índice do Open Finance.
 
@@ -100,8 +101,8 @@ ligados a paciente e sessão.
 
 ### Cobranca
 
-Token público, paciente, sessão opcional, valor, parcelas, método, estado,
-referência Mercado Pago e autoria.
+Token público, paciente, sessão opcional, valor, método, estado, txid Pix e
+autoria.
 
 ### Auditoria
 

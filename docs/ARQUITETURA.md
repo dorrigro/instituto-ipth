@@ -162,29 +162,24 @@ gravação: uma tentativa de alterar um `registroId` existente é recusada.
 
 ### Cobrança
 
-1. Administração, recepção ou financeiro cria cobrança Pix/cartão.
-2. É gerado token público aleatório.
-3. Com Mercado Pago configurado, a Orders API devolve a URL do Checkout Pro.
-4. O paciente abre `/pagar/{token}` e é encaminhado ao checkout.
-5. Retorno ou webhook consulta a API do Mercado Pago.
-6. Somente um pagamento efetivamente aprovado baixa a cobrança.
+1. Administração, recepção ou financeiro cria uma cobrança Pix.
+2. É gerado um token público, usado também como txid.
+3. Com o Sicredi configurado, `PUT /cob/{txid}` devolve o copia e cola.
+4. O paciente abre `/pagar/{token}` e paga pelo QR ou pelo código.
+5. A página e o webhook consultam `GET /cob/{txid}`.
+6. Somente status `CONCLUIDA` com o mesmo valor baixa a cobrança.
 7. Se houver sessão vinculada, ela também é marcada como paga.
 
-O webhook não confia apenas no corpo recebido; o identificador é consultado no
-Mercado Pago antes da baixa.
+O webhook não confia apenas no corpo recebido; a cobrança é consultada no
+Sicredi antes da baixa.
 
 ## Integrações externas
 
-### Mercado Pago
-
-Implementado no pacote `pagamento`, usando o SDK Java e a Orders API. A
-integração depende de URL pública HTTPS estável para retorno e webhook.
-
 ### Sicredi
 
-A marca do Sicredi é apenas visual. O arquivo `sicredi.svg` entra no caixa e
-no extrato quando o nome do banco contém “Sicredi”. Não há consentimento,
-agregador nem sincronização de saldo.
+O pacote `pagamento` chama a API Pix em `api-pix.sicredi.com.br`, com OAuth2
+e certificado mTLS. A marca `sicredi.svg` continua no caixa e no extrato quando
+o nome do banco contém “Sicredi”. O saldo do caixa não é sincronizado.
 
 ### Cloudflare
 

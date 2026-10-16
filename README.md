@@ -16,7 +16,7 @@ e acesso ao banco permanecem no backend Java.
 - Flyway para evolução do banco.
 - H2 persistido em arquivo no perfil local.
 - PostgreSQL no perfil de produção.
-- Mercado Pago SDK para Checkout Pro.
+- API Pix do Sicredi para cobrança da sessão.
 - HTML5, CSS e JavaScript sem framework frontend.
 
 ## Módulos
@@ -26,7 +26,7 @@ e acesso ao banco permanecem no backend Java.
 - Agenda diária, presença, falta, remarcação e conclusão.
 - Prontuários de terapia e constelação, notas e anexos cifrados.
 - Contas, entradas, retiradas, saldo, extratos CSV/XLSX e pagamentos.
-- Cobranças públicas por Pix ou cartão via Mercado Pago.
+- Cobranças públicas por Pix via Sicredi.
 - Preferências da conta, temas e notificações internas.
 - Marca do Sicredi no caixa e no extrato, quando o nome do banco contém “Sicredi”.
 
@@ -73,7 +73,7 @@ O JAR executável é produzido em `target/IPTH.jar`.
 src/main/java/br/com/harmonia/
 ├── config/        inicialização e dados locais
 ├── domain/        entidades e enums
-├── pagamento/     integração com Mercado Pago
+├── pagamento/     API Pix do Sicredi
 ├── repo/          repositórios JPA
 ├── security/      autenticação, autorização e proteção de dados
 ├── service/       regras de negócio e transações
@@ -117,7 +117,7 @@ O domínio público configurado é `https://sysipth.com.br`. Consulte o
 
 ## Avisos importantes
 
-- Nunca versione `.env`, credenciais do Mercado Pago, senha do banco, JSON de
+- Nunca versione `.env`, credenciais do Sicredi, senha do banco, JSON de
   túnel, certificados ou `HARMONIA_MASTER_KEY`.
 - A chave mestra é necessária para decifrar CPF, contato, prontuários e anexos.
   Perder a chave significa perder o acesso aos dados cifrados.

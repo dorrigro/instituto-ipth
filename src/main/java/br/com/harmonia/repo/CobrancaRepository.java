@@ -24,4 +24,7 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, Long> {
     List<Cobranca> findByCriadoPorId(Long criadoPorId);
 
     List<Cobranca> findBySessaoId(Long sessaoId);
+
+    @Query("select c from Cobranca c join fetch c.paciente left join fetch c.sessao where c.pixTxid = :txid")
+    Optional<Cobranca> findByPixTxid(@Param("txid") String txid);
 }

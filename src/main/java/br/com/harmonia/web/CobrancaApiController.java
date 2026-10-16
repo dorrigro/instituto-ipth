@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -68,15 +67,16 @@ public class CobrancaApiController {
         return cobrancas.resposta(cobrancas.visivel(id));
     }
 
-    @RequestMapping(value = "/notificacao", method = {RequestMethod.GET, RequestMethod.POST})
-    public Map<String, String> notificacao(@RequestParam(required = false) String topic,
-                                           @RequestParam(required = false) String id,
-                                           HttpServletRequest req) throws IOException {
-        String corpo = "POST".equalsIgnoreCase(req.getMethod())
-                ? req.getReader().lines().collect(Collectors.joining())
-                : "";
-        cobrancas.notificacao(topic, id, corpo);
-        return Map.of("ok", "1");
+    @PostMapping(value = "/pix", produces = MediaType.APPLICATION_JSON_VALUE)
+    public org.springframework.http.ResponseEntity<Map<String, String>> pix(HttpServletRequest req) throws IOException {
+        String corpo = req.getReader().lines().collect(Collectors.joining());
+        if (corpo.length() > 65536) {
+            return org.springframework.http.ResponseEntity.ok(Map.of("ok", "1"));
+        }
+        if (!cobrancas.notificacaoPix(corpo)) {
+            return org.springframework.http.ResponseEntity.status(503).body(Map.of("ok", "0"));
+        }
+        return org.springframework.http.ResponseEntity.ok(Map.of("ok", "1"));
     }
 
     private static Long longo(Object v) {

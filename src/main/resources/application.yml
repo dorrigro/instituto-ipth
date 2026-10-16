@@ -60,9 +60,15 @@ harmonia:
     request-window-seconds: 10
   pagamentos:
     public-base-url: ${HARMONIA_PUBLIC_URL:https://sysipth.com.br}
-    mercadopago:
-      access-token: ${HARMONIA_MP_ACCESS_TOKEN:}
-      public-key: ${HARMONIA_MP_PUBLIC_KEY:}
+    sicredi:
+      client-id: ${HARMONIA_SICREDI_CLIENT_ID:}
+      client-secret: ${HARMONIA_SICREDI_CLIENT_SECRET:}
+      chave-pix: ${HARMONIA_SICREDI_CHAVE_PIX:}
+      cert-p12: ${HARMONIA_SICREDI_CERT_P12:}
+      cert-senha: ${HARMONIA_SICREDI_CERT_SENHA:}
+      api-base: ${HARMONIA_SICREDI_API_BASE:https://api-pix.sicredi.com.br/api/v2}
+      token-url: ${HARMONIA_SICREDI_TOKEN_URL:https://api-pix.sicredi.com.br/oauth/token}
+      expiracao-segundos: ${HARMONIA_SICREDI_EXPIRACAO:86400}
 
 logging:
   pattern:

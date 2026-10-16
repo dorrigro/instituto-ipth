@@ -333,30 +333,6 @@ document.addEventListener("click", function (e) {
 })();
 
 (function () {
-    document.querySelectorAll("form.cobranca-campos").forEach(function (form) {
-        var tipo = form.querySelector("select[name='metodo']");
-        var parcelas = form.querySelector("[data-parcelas-cartao]");
-        var avista = form.querySelector("[data-parcelas-avista]");
-        var gerar = form.querySelector("[data-gerar-link]");
-        if (!(tipo instanceof HTMLSelectElement)) return;
-        function sync() {
-            var v = tipo.value;
-            var cartao = v === "CARTAO";
-            var online = v === "PIX" || v === "CARTAO";
-            if (parcelas) {
-                parcelas.hidden = !cartao;
-                var sel = parcelas.querySelector("select");
-                if (sel) sel.disabled = !cartao;
-            }
-            if (avista instanceof HTMLInputElement) avista.disabled = cartao;
-            if (gerar) gerar.hidden = !online;
-        }
-        tipo.addEventListener("change", sync);
-        sync();
-    });
-})();
-
-(function () {
     document.querySelectorAll("[data-copy]").forEach(function (el) {
         el.addEventListener("click", function () {
             var v = el.getAttribute("data-copy") || "";

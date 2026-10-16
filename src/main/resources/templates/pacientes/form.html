@@ -82,30 +82,18 @@
         </p>
         <form th:action="@{/pacientes/{id}/cobrancas(id=${item.id})}" method="post" class="cobranca-campos">
             <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-            <label class="pagto-tipo">Tipo de pagamento
-                <select name="metodo" required>
-                    <option th:each="m : ${metodosRecepcao}" th:value="${m}"
-                            th:text="${m.name() == 'CARTAO'} ? 'Cartão de crédito' : ${m.rotulo}"
-                            th:selected="${item.metodoPagamento == m}"></option>
-                </select>
-            </label>
+            <input type="hidden" name="metodo" value="PIX"/>
+            <input type="hidden" name="parcelas" value="1"/>
+            <p class="hint">Pix à vista pelo Sicredi.</p>
             <label class="pagto-valor">Valor
                 <input name="valor" inputmode="decimal" required placeholder="0,00" data-valor-mask
                        th:value="${item.valorSessaoCampo}"/>
             </label>
-            <label class="pagto-parcelas" data-parcelas-cartao hidden>
-                Parcelas no cartão
-                <select name="parcelas">
-                    <option th:each="n : ${#numbers.sequence(1,12)}" th:value="${n}" th:text="${n} + 'x'"
-                            th:selected="${n == 1}"></option>
-                </select>
-            </label>
-            <input type="hidden" name="parcelas" value="1" data-parcelas-avista/>
             <label class="wide">Descrição
                 <input name="descricao" maxlength="240" value="Sessão"/>
             </label>
-            <div class="actions wide" data-gerar-link hidden>
-                <button class="btn" type="submit">Gerar link de pagamento</button>
+            <div class="actions wide">
+                <button class="btn" type="submit">Gerar Pix</button>
             </div>
         </form>
         <table class="tbl" th:if="${cobrancas != null and !cobrancas.isEmpty()}">

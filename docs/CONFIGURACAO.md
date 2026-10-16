@@ -85,39 +85,58 @@ URL pública sem barra final. Valor esperado:
 https://sysipth.com.br
 ```
 
-É usada em links de cobrança, retorno do checkout e webhook.
+É usada no link público da cobrança e no webhook Pix do Sicredi.
 
 ### `HARMONIA_LOCAL_DB_PASSWORD`
 
 Substitui a senha do H2 no perfil local. Não tem efeito no PostgreSQL de
 produção.
 
-## Mercado Pago
+## Pix Sicredi
 
-### `HARMONIA_MP_ACCESS_TOKEN`
+A cobrança online usa a API Pix do Sicredi (`PUT /cob/{txid}`), com OAuth2
+client credentials e certificado mTLS. Sem essas credenciais, o link interno
+ainda é criado e a baixa fica manual.
 
-Token privado usado pelo SDK Java para criar e consultar pedidos/pagamentos.
-Sem ele, Checkout Pro fica inativo.
+### `HARMONIA_SICREDI_CLIENT_ID` e `HARMONIA_SICREDI_CLIENT_SECRET`
 
-### `HARMONIA_MP_PUBLIC_KEY`
+Par gerado no Portal do Desenvolvedor, sobre o certificado validado.
 
-Chave pública reservada à integração. A implementação atual cria checkout no
-backend e não deve usar o access token no navegador.
+### `HARMONIA_SICREDI_CHAVE_PIX`
+
+Chave Pix da conta recebedora, cadastrada no Internet Banking. Até 77 caracteres.
+
+### `HARMONIA_SICREDI_CERT_P12` e `HARMONIA_SICREDI_CERT_SENHA`
+
+Arquivo PKCS12 do certificado e da chave privada usados no mTLS. Para montar o
+arquivo a partir do PEM entregue pelo Sicredi:
+
+```bash
+openssl pkcs12 -export -out sicredi.p12 -inkey chave.key -in certificado.crt
+```
+
+### `HARMONIA_SICREDI_API_BASE` e `HARMONIA_SICREDI_TOKEN_URL`
+
+Opcionais. O padrão de produção é `https://api-pix.sicredi.com.br/api/v2` e
+`https://api-pix.sicredi.com.br/oauth/token`. Homologação usa o host informado
+pelo Sicredi, sempre em `*.sicredi.com.br` e HTTPS.
+
+### `HARMONIA_SICREDI_EXPIRACAO`
+
+Segundos de validade da cobrança imediata. Padrão: 86400.
 
 Regras:
 
-- use credenciais do ambiente correto;
-- configure no painel do Mercado Pago a URL pública HTTPS;
-- nunca grave tokens no YAML, Git, log ou documentação;
-- valide o webhook em produção com uma cobrança de baixo valor;
-- rotacione imediatamente qualquer token exposto.
+- nunca grave segredo, certificado ou chave Pix no Git, no YAML ou no log;
+- a baixa só ocorre depois de `GET /cob/{txid}` com status `CONCLUIDA` e o mesmo valor;
+- o webhook é `POST /api/cobrancas/pix`.
 
 ## Conta Sicredi
 
 O caixa e o extrato exibem a marca verde do Sicredi quando o campo Banco da
 conta contém `Sicredi`, sem diferenciar maiúsculas. Qualquer outro nome usa o
-ícone genérico. Não há conexão com a API do Sicredi: agência, número, Pix e
-lançamentos continuam registrados manualmente no sistema.
+ícone genérico. O saldo do caixa continua sendo a soma dos lançamentos; a API
+Pix não importa extrato nem saldo.
 
 Ao vincular a conta da clínica, use por exemplo:
 
@@ -200,8 +219,11 @@ HARMONIA_MASTER_KEY=
 HARMONIA_DB_URL=jdbc:postgresql://127.0.0.1:5432/harmonia
 HARMONIA_DB_USER=
 HARMONIA_DB_PASSWORD=
-HARMONIA_MP_ACCESS_TOKEN=
-HARMONIA_MP_PUBLIC_KEY=
+HARMONIA_SICREDI_CLIENT_ID=
+HARMONIA_SICREDI_CLIENT_SECRET=
+HARMONIA_SICREDI_CHAVE_PIX=
+HARMONIA_SICREDI_CERT_P12=
+HARMONIA_SICREDI_CERT_SENHA=
 ```
 
 Deixar um valor vazio em um arquivo não satisfaz as validações de produção.
