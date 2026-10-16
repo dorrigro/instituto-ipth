@@ -45,11 +45,17 @@ public class SegurancaConfig implements WebMvcConfigurer {
         CookieCsrfTokenRepository csrfRepo = new CookieCsrfTokenRepository();
         csrfRepo.setCookieName("HARMONIA-CSRF");
         csrfRepo.setCookiePath("/");
+        csrfRepo.setCookieCustomizer(cookie -> {
+            cookie.httpOnly(true).sameSite("Strict").path("/");
+            if (StartupGuard.isProd(env)) {
+                cookie.secure(true);
+            }
+        });
         CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
 
         http
                 .csrf(c -> c.csrfTokenRepository(csrfRepo).csrfTokenRequestHandler(csrfHandler)
-                        .ignoringRequestMatchers("/api/cobrancas/notificacao"))
+                        .ignoringRequestMatchers("/api/cobrancas/pix"))
                 .headers(h -> h
                         .contentTypeOptions(Customizer.withDefaults())
                         .frameOptions(f -> f.deny())
@@ -65,11 +71,11 @@ public class SegurancaConfig implements WebMvcConfigurer {
                         .permissionsPolicyHeader(p -> p.policy("camera=(), microphone=(), geolocation=(), payment=(), usb=()"))
                         .contentSecurityPolicy(csp -> {
                             String d = "default-src 'none'; base-uri 'self'; frame-ancestors 'none'; " +
-                                    "form-action 'self' https://www.mercadopago.com.br https://www.mercadopago.com; " +
+                                    "form-action 'self'; " +
                                     "script-src 'self'; style-src 'self' 'unsafe-inline'; " +
                                     "img-src 'self' data:; font-src 'self'; " +
                                     "connect-src 'self'; " +
-                                    "frame-src 'self' https://www.mercadopago.com.br https://www.mercadopago.com; object-src 'none'";
+                                    "frame-src 'self'; object-src 'none'";
                             if (StartupGuard.isProd(env)) {
                                 d += "; upgrade-insecure-requests";
                             }
@@ -86,10 +92,10 @@ public class SegurancaConfig implements WebMvcConfigurer {
                         .requestMatchers("/.env", "/.env.*", "/.git/**", "/actuator/**", "/h2-console/**", "/application.yml").denyAll()
                         .requestMatchers("/entrar", "/css/**", "/js/**", "/img/**", "/favicon.ico", "/erro", "/error", "/robots.txt").permitAll()
                         .requestMatchers("/pagar", "/pagar/**").permitAll()
-                        .requestMatchers("/api/cobrancas/notificacao").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/cobrancas/pix").permitAll()
                         .requestMatchers(HttpMethod.POST, "/entrar").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMINISTRADOR")
-                        .requestMatchers("/financeiro", "/financeiro/**", "/of/idp/**", "/of/as/**").hasAnyRole("ADMINISTRADOR", "FINANCEIRO")
+                        .requestMatchers("/financeiro", "/financeiro/**").hasAnyRole("ADMINISTRADOR", "FINANCEIRO")
                         .requestMatchers("/api/cobrancas", "/api/cobrancas/**").hasAnyRole("ADMINISTRADOR", "RECEPCAO", "FINANCEIRO")
                         .requestMatchers("/prontuario/**").hasRole("TERAPEUTA")
                         .requestMatchers("/pacientes/**", "/agenda/**").hasAnyRole("ADMINISTRADOR", "RECEPCAO", "TERAPEUTA")
@@ -134,7 +140,7 @@ public class SegurancaConfig implements WebMvcConfigurer {
         return factory -> factory.addConnectorCustomizers((Connector connector) -> {
             connector.setProperty("server", "Harmonia");
             connector.setAllowTrace(false);
-            connector.setMaxPostSize(1_048_576);
+            connector.setMaxPostSize(9 * 1024 * 1024);
         });
     }
 

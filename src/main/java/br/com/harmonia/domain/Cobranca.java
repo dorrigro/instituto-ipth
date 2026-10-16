@@ -47,16 +47,16 @@ public class Cobranca {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 24)
-    private MetodoPagamento metodo = MetodoPagamento.CARTAO;
+    private MetodoPagamento metodo = MetodoPagamento.PIX;
 
     @Column(nullable = false, length = 240)
     private String descricao;
 
-    @Column(name = "checkout_url", length = 500)
-    private String checkoutUrl;
+    @Column(name = "pix_txid", length = 35)
+    private String pixTxid;
 
-    @Column(name = "mp_preference_id", length = 80)
-    private String mpPreferenceId;
+    @Column(name = "pix_copia_cola", length = 1024)
+    private String pixCopiaCola;
 
     @Column(name = "pago_em")
     private Instant pagoEm;
@@ -136,20 +136,20 @@ public class Cobranca {
         this.descricao = descricao;
     }
 
-    public String getCheckoutUrl() {
-        return checkoutUrl;
+    public String getPixTxid() {
+        return pixTxid;
     }
 
-    public void setCheckoutUrl(String checkoutUrl) {
-        this.checkoutUrl = checkoutUrl;
+    public void setPixTxid(String pixTxid) {
+        this.pixTxid = pixTxid;
     }
 
-    public String getMpPreferenceId() {
-        return mpPreferenceId;
+    public String getPixCopiaCola() {
+        return pixCopiaCola;
     }
 
-    public void setMpPreferenceId(String mpPreferenceId) {
-        this.mpPreferenceId = mpPreferenceId;
+    public void setPixCopiaCola(String pixCopiaCola) {
+        this.pixCopiaCola = pixCopiaCola;
     }
 
     public Instant getPagoEm() {

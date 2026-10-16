@@ -98,16 +98,22 @@ indecifráveis. Se for exposta, considere todos os dados cifrados comprometidos.
 ## CSRF e sessão
 
 - CSRF ativo para formulários e APIs autenticadas.
-- Webhook do Mercado Pago é a única rota ignorada pelo CSRF.
+- Webhook Pix do Sicredi é a única rota ignorada pelo CSRF.
 - Cookie de sessão `HttpOnly`.
 - `SameSite=Strict`.
 - `Secure` em produção.
 - Sessão expira em 20 minutos.
 - Logout invalida a sessão e remove cookies.
 
-O webhook sem CSRF é aceitável apenas porque a baixa consulta o pagamento na
-API da operadora. Uma evolução recomendada é também validar assinatura do
-webhook quando suportada pela integração escolhida.
+O webhook sem CSRF é aceitável apenas porque a baixa consulta `GET /cob/{txid}`
+no Sicredi e só marca a cobrança quando o status é `CONCLUIDA` e o valor é o
+mesmo. O corpo do aviso, sozinho, não confirma. As URLs da API aceitas são
+HTTPS em `*.sicredi.com.br`.
+
+O cookie CSRF é `HttpOnly` e `SameSite=Strict`.
+
+Uma evolução recomendada é também validar assinatura do webhook quando
+suportada pela integração escolhida.
 
 ## Cabeçalhos HTTP
 
@@ -122,8 +128,8 @@ A aplicação configura:
 - Content Security Policy restritiva;
 - upgrade de requisições inseguras em produção.
 
-A CSP permite formulários e frames do Mercado Pago, scripts locais, estilos
-locais/inline, fontes locais e imagens locais/data.
+A CSP permite formulários e frames só da própria origem, scripts locais, estilos
+locais/inline, fontes locais e imagens locais/data. O QR Pix é uma imagem data.
 
 ## Blindagem de requisições
 
@@ -187,7 +193,8 @@ Controles aplicados:
 - sanitização do nome;
 - identificador aleatório;
 - bytes cifrados;
-- resposta `no-store`;
+- resposta `no-store` e `nosniff`;
+- PDF e imagem seguem inline para a ficha; TXT, DOC e DOCX descem como anexo;
 - acesso autenticado e restrito a terapeuta.
 
 O diretório `data/fichas` não deve ser servido diretamente pelo proxy. Apenas a
@@ -197,7 +204,8 @@ aplicação pode ler e decifrar os arquivos.
 
 - VPS exclusiva ou bem isolada.
 - PostgreSQL ouvindo apenas em `127.0.0.1`.
-- Spring Boot ouvindo na porta interna, sem publicação direta.
+- Spring Boot em `127.0.0.1`, sem publicação direta. O IP de auditoria e de
+  rate limit usa `CF-Connecting-IP` somente nessa conexão local do túnel.
 - Cloudflare Tunnel iniciando conexão de saída.
 - SSH por chave, sem senha e sem root remoto após a preparação.
 - Firewall aceitando apenas SSH administrativo; portas web fechadas quando o
@@ -216,7 +224,7 @@ aplicação pode ler e decifrar os arquivos.
 - Validar HTTPS e cabeçalhos encaminhados.
 - Testar sessão, CSRF e logout.
 - Testar cobrança aprovada, recusada e webhook duplicado.
-- Confirmar que Open Finance está desligado.
+- Confirmar que o caixa não importa saldo e que o Pix usa só a API de cobrança.
 - Testar backup e restauração com a mesma chave mestra.
 - Revisar acesso clínico por terapeuta conforme a política da instituição.
-- Definir quem pode acessar VPS, Cloudflare, PostgreSQL e Mercado Pago.
+- Definir quem pode acessar VPS, Cloudflare, PostgreSQL e o Portal do Sicredi.

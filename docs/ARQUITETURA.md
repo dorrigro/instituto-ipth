@@ -157,35 +157,29 @@ gravação: uma tentativa de alterar um `registroId` existente é recusada.
 1. Administração ou financeiro cadastra até dez contas.
 2. Entradas e retiradas são gravadas como lançamentos.
 3. Pagamentos de sessões são refletidos no caixa.
-4. Totais consideram lançamentos pagos da clínica quando Open Finance está
-   desligado.
+4. Totais somam os lançamentos pagos da clínica: entradas menos retiradas.
 5. Extratos podem ser filtrados e exportados em CSV ou XLSX.
 
 ### Cobrança
 
-1. Administração, recepção ou financeiro cria cobrança Pix/cartão.
-2. É gerado token público aleatório.
-3. Com Mercado Pago configurado, a Orders API devolve a URL do Checkout Pro.
-4. O paciente abre `/pagar/{token}` e é encaminhado ao checkout.
-5. Retorno ou webhook consulta a API do Mercado Pago.
-6. Somente um pagamento efetivamente aprovado baixa a cobrança.
+1. Administração, recepção ou financeiro cria uma cobrança Pix.
+2. É gerado um token público, usado também como txid.
+3. Com o Sicredi configurado, `PUT /cob/{txid}` devolve o copia e cola.
+4. O paciente abre `/pagar/{token}` e paga pelo QR ou pelo código.
+5. A página e o webhook consultam `GET /cob/{txid}`.
+6. Somente status `CONCLUIDA` com o mesmo valor baixa a cobrança.
 7. Se houver sessão vinculada, ela também é marcada como paga.
 
-O webhook não confia apenas no corpo recebido; o identificador é consultado no
-Mercado Pago antes da baixa.
+O webhook não confia apenas no corpo recebido; a cobrança é consultada no
+Sicredi antes da baixa.
 
 ## Integrações externas
 
-### Mercado Pago
+### Sicredi
 
-Implementado no pacote `pagamento`, usando o SDK Java e a Orders API. A
-integração depende de URL pública HTTPS estável para retorno e webhook.
-
-### Open Finance
-
-O código de Pluggy e do simulador está preservado no pacote `openfinance`, mas
-`harmonia.openfinance.enabled` é `false` por padrão e também no perfil de
-produção. Não habilite sem credenciais, consentimento e revisão operacional.
+O pacote `pagamento` chama a API Pix em `api-pix.sicredi.com.br`, com OAuth2
+e certificado mTLS. A marca `sicredi.svg` continua no caixa e no extrato quando
+o nome do banco contém “Sicredi”. O saldo do caixa não é sincronizado.
 
 ### Cloudflare
 

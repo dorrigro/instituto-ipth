@@ -18,14 +18,14 @@ spring:
   servlet:
     multipart:
       max-file-size: 8MB
-      max-request-size: 8MB
+      max-request-size: 9MB
   flyway:
     enabled: true
     locations: classpath:db/migration
 
 server:
   port: ${HARMONIA_PORT:8443}
-  forward-headers-strategy: framework
+  forward-headers-strategy: none
   error:
     include-stacktrace: never
     include-message: never
@@ -46,21 +46,13 @@ server:
         path: /
         max-age: -1
   tomcat:
-    max-http-form-post-size: 8MB
-    max-swallow-size: 8MB
+    max-http-form-post-size: 9MB
+    max-swallow-size: 9MB
 
 harmonia:
   clinic-name: Instituto Centro Terapêutico IPTH
   seed: false
   master-key: ${HARMONIA_MASTER_KEY:}
-  openfinance:
-    enabled: ${HARMONIA_OPENFINANCE_ENABLED:false}
-    provider: ${HARMONIA_OPENFINANCE_PROVIDER:pluggy}
-    poll-ms: 15000
-    pluggy:
-      base-url: https://api.pluggy.ai
-      client-id: ${HARMONIA_PLUGGY_CLIENT_ID:}
-      client-secret: ${HARMONIA_PLUGGY_CLIENT_SECRET:}
   rate-limit:
     login-max: 8
     login-window-seconds: 300
@@ -68,9 +60,15 @@ harmonia:
     request-window-seconds: 10
   pagamentos:
     public-base-url: ${HARMONIA_PUBLIC_URL:https://sysipth.com.br}
-    mercadopago:
-      access-token: ${HARMONIA_MP_ACCESS_TOKEN:}
-      public-key: ${HARMONIA_MP_PUBLIC_KEY:}
+    sicredi:
+      client-id: ${HARMONIA_SICREDI_CLIENT_ID:}
+      client-secret: ${HARMONIA_SICREDI_CLIENT_SECRET:}
+      chave-pix: ${HARMONIA_SICREDI_CHAVE_PIX:}
+      cert-p12: ${HARMONIA_SICREDI_CERT_P12:}
+      cert-senha: ${HARMONIA_SICREDI_CERT_SENHA:}
+      api-base: ${HARMONIA_SICREDI_API_BASE:https://api-pix.sicredi.com.br/api/v2}
+      token-url: ${HARMONIA_SICREDI_TOKEN_URL:https://api-pix.sicredi.com.br/oauth/token}
+      expiracao-segundos: ${HARMONIA_SICREDI_EXPIRACAO:86400}
 
 logging:
   pattern:

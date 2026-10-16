@@ -3,7 +3,7 @@
 <body>
 <section>
     <form class="toolbar" method="get" th:action="@{/pacientes}">
-        <input type="search" name="q" th:value="${q}" maxlength="80" placeholder="Nome ou CPF" />
+        <input type="text" name="q" th:value="${q}" maxlength="80" placeholder="Nome ou CPF" autocomplete="off" spellcheck="false" enterkeyhint="search"/>
         <button class="btn ghost" type="submit">Buscar</button>
         <a th:if="${podeEditar}" class="btn" th:href="@{/pacientes/novo}">Novo paciente</a>
     </form>

@@ -1,5 +1,8 @@
 # Configuração
 
+Variáveis, perfis e a conta Sicredi. As observações de cada módulo estão em
+[OBSERVACOES.md](OBSERVACOES.md).
+
 ## Perfis Spring
 
 ### `local`
@@ -11,8 +14,7 @@ Usado para desenvolvimento:
 - Thymeleaf sem cache;
 - cookie de sessão sem atributo `Secure`;
 - dados demonstrativos habilitados;
-- chave mestra fixa exclusivamente local;
-- Open Finance desativado.
+- chave mestra fixa exclusivamente local.
 
 O banco usa modo de compatibilidade PostgreSQL para reduzir diferenças de SQL,
 mas H2 não substitui um teste real em PostgreSQL.
@@ -26,11 +28,12 @@ Usado em servidor:
 - Thymeleaf com cache;
 - cookie de sessão `Secure`;
 - dados demonstrativos desabilitados;
-- chave mestra e credenciais do banco obrigatórias;
-- Open Finance desativado.
+- chave mestra e credenciais do banco obrigatórias.
 
-Execute produção somente atrás de HTTPS e com
-`server.forward-headers-strategy=framework`, já definido na configuração base.
+Execute produção somente atrás de HTTPS. O perfil `prod` escuta em
+`127.0.0.1`. O túnel Cloudflare é quem publica o site. O IP do visitante sai de
+`CF-Connecting-IP` apenas quando a conexão TCP chega do próprio servidor. Um
+cliente da internet não consegue forjar esse cabeçalho.
 
 ## Variáveis obrigatórias em produção
 
@@ -82,62 +85,67 @@ URL pública sem barra final. Valor esperado:
 https://sysipth.com.br
 ```
 
-É usada em links de cobrança, retorno do checkout e webhook.
+É usada no link público da cobrança e no webhook Pix do Sicredi.
 
 ### `HARMONIA_LOCAL_DB_PASSWORD`
 
 Substitui a senha do H2 no perfil local. Não tem efeito no PostgreSQL de
 produção.
 
-## Mercado Pago
+## Pix Sicredi
 
-### `HARMONIA_MP_ACCESS_TOKEN`
+A cobrança online usa a API Pix do Sicredi (`PUT /cob/{txid}`), com OAuth2
+client credentials e certificado mTLS. Sem essas credenciais, o link interno
+ainda é criado e a baixa fica manual.
 
-Token privado usado pelo SDK Java para criar e consultar pedidos/pagamentos.
-Sem ele, Checkout Pro fica inativo.
+### `HARMONIA_SICREDI_CLIENT_ID` e `HARMONIA_SICREDI_CLIENT_SECRET`
 
-### `HARMONIA_MP_PUBLIC_KEY`
+Par gerado no Portal do Desenvolvedor, sobre o certificado validado.
 
-Chave pública reservada à integração. A implementação atual cria checkout no
-backend e não deve usar o access token no navegador.
+### `HARMONIA_SICREDI_CHAVE_PIX`
+
+Chave Pix da conta recebedora, cadastrada no Internet Banking. Até 77 caracteres.
+
+### `HARMONIA_SICREDI_CERT_P12` e `HARMONIA_SICREDI_CERT_SENHA`
+
+Arquivo PKCS12 do certificado e da chave privada usados no mTLS. Para montar o
+arquivo a partir do PEM entregue pelo Sicredi:
+
+```bash
+openssl pkcs12 -export -out sicredi.p12 -inkey chave.key -in certificado.crt
+```
+
+### `HARMONIA_SICREDI_API_BASE` e `HARMONIA_SICREDI_TOKEN_URL`
+
+Opcionais. O padrão de produção é `https://api-pix.sicredi.com.br/api/v2` e
+`https://api-pix.sicredi.com.br/oauth/token`. Homologação usa o host informado
+pelo Sicredi, sempre em `*.sicredi.com.br` e HTTPS.
+
+### `HARMONIA_SICREDI_EXPIRACAO`
+
+Segundos de validade da cobrança imediata. Padrão: 86400.
 
 Regras:
 
-- use credenciais do ambiente correto;
-- configure no painel do Mercado Pago a URL pública HTTPS;
-- nunca grave tokens no YAML, Git, log ou documentação;
-- valide o webhook em produção com uma cobrança de baixo valor;
-- rotacione imediatamente qualquer token exposto.
+- nunca grave segredo, certificado ou chave Pix no Git, no YAML ou no log;
+- a baixa só ocorre depois de `GET /cob/{txid}` com status `CONCLUIDA` e o mesmo valor;
+- o webhook é `POST /api/cobrancas/pix`.
 
-## Open Finance
+## Conta Sicredi
 
-### `HARMONIA_OPENFINANCE_ENABLED`
+O caixa e o extrato exibem a marca verde do Sicredi quando o campo Banco da
+conta contém `Sicredi`, sem diferenciar maiúsculas. Qualquer outro nome usa o
+ícone genérico. O saldo do caixa continua sendo a soma dos lançamentos; a API
+Pix não importa extrato nem saldo.
 
-Valor atual recomendado: `false`.
+Ao vincular a conta da clínica, use por exemplo:
 
-### `HARMONIA_OPENFINANCE_PROVIDER`
+- Nome da conta: `PJ Sicredi`
+- Banco: `Sicredi`
+- Agência, número e chave Pix reais da instituição
 
-Código preservado para `pluggy` ou `sandbox`. Não habilite sandbox em produção.
-
-### `HARMONIA_PLUGGY_CLIENT_ID`
-
-Identificador privado da integração Pluggy.
-
-### `HARMONIA_PLUGGY_CLIENT_SECRET`
-
-Segredo privado da integração Pluggy.
-
-### `HARMONIA_OF_REDIRECT_URI`
-
-URI de retorno prevista para Open Finance:
-
-```text
-https://sysipth.com.br/financeiro/open-finance/retorno
-```
-
-Mesmo com essas variáveis, a funcionalidade continua desligada no
-`application-prod.yml`. A habilitação exige mudança consciente, homologação e
-teste do fluxo de consentimento.
+O número completo fica no banco. Na tela e no extrato impresso aparecem a
+agência e apenas os três últimos dígitos da conta.
 
 ## Rate limit
 
@@ -163,7 +171,8 @@ Configuração padrão:
 - `Secure` no perfil de produção;
 - uma sessão concorrente por usuário, substituindo a anterior.
 
-O token CSRF usa cookie `HARMONIA-CSRF`.
+O token CSRF usa o cookie `HARMONIA-CSRF`, com `HttpOnly`, `SameSite=Strict` e
+`Secure` em produção.
 
 ## Uploads
 
@@ -173,13 +182,9 @@ Limites globais Spring:
 - requisição multipart: 8 MiB.
 
 O serviço clínico aplica limites menores para imagens e quantidade por
-paciente. A configuração do Tomcat também limita o corpo de formulário.
-
-Atenção: `SegurancaConfig` atualmente aplica `maxPostSize` de 1 MiB diretamente
-no conector, enquanto Spring e YAML permitem até 8 MiB. Dependendo de como o
-multipart for interpretado pelo Tomcat, uploads acima de 1 MiB podem ser
-recusados antes de chegar ao service. Antes de prometer os limites máximos da
-interface, alinhe essas configurações e execute teste real de upload.
+paciente. O Tomcat aceita corpo de até 9 MiB para caber um arquivo de 8 MiB
+mais o envelope do formulário. O service continua recusando o arquivo acima de
+8 MiB.
 
 ## Arquivo `.env`
 
@@ -214,9 +219,11 @@ HARMONIA_MASTER_KEY=
 HARMONIA_DB_URL=jdbc:postgresql://127.0.0.1:5432/harmonia
 HARMONIA_DB_USER=
 HARMONIA_DB_PASSWORD=
-HARMONIA_OPENFINANCE_ENABLED=false
-HARMONIA_MP_ACCESS_TOKEN=
-HARMONIA_MP_PUBLIC_KEY=
+HARMONIA_SICREDI_CLIENT_ID=
+HARMONIA_SICREDI_CLIENT_SECRET=
+HARMONIA_SICREDI_CHAVE_PIX=
+HARMONIA_SICREDI_CERT_P12=
+HARMONIA_SICREDI_CERT_SENHA=
 ```
 
 Deixar um valor vazio em um arquivo não satisfaz as validações de produção.

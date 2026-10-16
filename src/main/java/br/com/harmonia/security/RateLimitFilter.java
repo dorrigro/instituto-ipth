@@ -40,12 +40,17 @@ public class RateLimitFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         String path = request.getRequestURI();
-        if ("/financeiro/totais".equals(path) || "/api/cobrancas/notificacao".equals(path)) {
+        String ip = LoginHandlers.ip(request);
+        long agora = System.currentTimeMillis();
+        limitarMapa(agora);
+        if ("/api/cobrancas/pix".equals(path)) {
+            if (!cabe(ip + "|w", agora, 120, 60_000L)) {
+                response.sendError(HttpStatus.TOO_MANY_REQUESTS.value());
+                return;
+            }
             chain.doFilter(request, response);
             return;
         }
-        String ip = LoginHandlers.ip(request);
-        long agora = System.currentTimeMillis();
         if (!cabe(ip + "|g", agora, reqMax, reqJanela)) {
             response.sendError(HttpStatus.TOO_MANY_REQUESTS.value());
             return;
@@ -70,6 +75,25 @@ public class RateLimitFilter extends OncePerRequestFilter {
             }
             q.addLast(agora);
             return true;
+        }
+    }
+
+    private void limitarMapa(long agora) {
+        if (janelas.size() < 4_000) {
+            return;
+        }
+        long corte = agora - Math.max(loginJanela, 60_000L);
+        janelas.entrySet().removeIf(e -> {
+            Deque<Long> q = e.getValue();
+            synchronized (q) {
+                while (!q.isEmpty() && q.peekFirst() < corte) {
+                    q.pollFirst();
+                }
+                return q.isEmpty();
+            }
+        });
+        if (janelas.size() > 8_000) {
+            janelas.clear();
         }
     }
 }

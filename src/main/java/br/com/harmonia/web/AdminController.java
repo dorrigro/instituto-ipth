@@ -1,7 +1,6 @@
 package br.com.harmonia.web;
 
 import br.com.harmonia.domain.Papel;
-import br.com.harmonia.repo.ClinicaRepository;
 import br.com.harmonia.service.AuditoriaService;
 import br.com.harmonia.service.UsuarioService;
 import org.springframework.stereotype.Controller;
@@ -19,12 +18,10 @@ public class AdminController {
 
     private final UsuarioService usuarios;
     private final AuditoriaService auditoria;
-    private final ClinicaRepository clinica;
 
-    public AdminController(UsuarioService usuarios, AuditoriaService auditoria, ClinicaRepository clinica) {
+    public AdminController(UsuarioService usuarios, AuditoriaService auditoria) {
         this.usuarios = usuarios;
         this.auditoria = auditoria;
-        this.clinica = clinica;
     }
 
     @GetMapping("/usuarios")
@@ -91,28 +88,5 @@ public class AdminController {
         model.addAttribute("itens", auditoria.recentes());
         model.addAttribute("titulo", "Auditoria");
         return "admin/auditoria";
-    }
-
-    @GetMapping("/clinica")
-    public String clinica(Model model) {
-        model.addAttribute("item", clinica.findById(1L).orElseThrow());
-        model.addAttribute("titulo", "Instituição");
-        return "admin/clinica";
-    }
-
-    @PostMapping("/clinica")
-    public String salvarClinica(@RequestParam String nome,
-                                @RequestParam(required = false) String fone,
-                                @RequestParam(required = false) String cidade,
-                                @RequestParam(required = false) String sobre,
-                                RedirectAttributes ra) {
-        var c = clinica.findById(1L).orElseThrow();
-        c.setNome(nome.strip());
-        c.setFone(fone);
-        c.setCidade(cidade);
-        c.setSobre(sobre);
-        clinica.save(c);
-        ra.addFlashAttribute("ok", "Instituição atualizada.");
-        return "redirect:/admin/clinica";
     }
 }

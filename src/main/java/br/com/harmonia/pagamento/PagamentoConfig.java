@@ -1,6 +1,5 @@
 package br.com.harmonia.pagamento;
 
-import com.mercadopago.MercadoPagoConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationRunner;
@@ -15,13 +14,16 @@ public class PagamentoConfig {
     private static final Logger LOG = LoggerFactory.getLogger(PagamentoConfig.class);
 
     @Bean
-    ApplicationRunner logCheckoutPro(PagamentoProperties props) {
+    ApplicationRunner prepararSicredi(PagamentoProperties props, SicrediPix sicredi) {
         return args -> {
-            if (props.mercadoPagoConfigurado()) {
-                MercadoPagoConfig.setAccessToken(props.getMercadoPago().getAccessToken().strip());
-                LOG.info("Checkout Pro do Mercado Pago ativo (sdk-java).");
-            } else {
-                LOG.warn("Checkout Pro sem access token. Cobranças ficam só no link interno.");
+            if (!sicredi.configurado()) {
+                LOG.warn("Pix Sicredi sem credencial ou certificado. Cobranças ficam só no link interno.");
+                return;
+            }
+            LOG.info("Pix Sicredi ativo.");
+            String publica = props.getPublicBaseUrl();
+            if (publica.startsWith("https://")) {
+                sicredi.registrarWebhook(publica + "/api/cobrancas/pix");
             }
         };
     }

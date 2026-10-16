@@ -4,9 +4,7 @@ import br.com.harmonia.domain.MetodoPagamento;
 import br.com.harmonia.domain.TipoLancamento;
 import br.com.harmonia.service.AgendaService;
 import br.com.harmonia.service.FinanceiroService;
-import br.com.harmonia.service.OpenFinanceService;
 import br.com.harmonia.service.PacienteService;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +21,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import br.com.harmonia.service.ExtratoArquivos;
 import br.com.harmonia.service.ExtratoBancario;
 
-import java.io.IOException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -38,14 +35,11 @@ public class FinanceiroController {
     private final FinanceiroService financeiro;
     private final PacienteService pacientes;
     private final AgendaService agenda;
-    private final OpenFinanceService openFinance;
 
-    public FinanceiroController(FinanceiroService financeiro, PacienteService pacientes, AgendaService agenda,
-                                OpenFinanceService openFinance) {
+    public FinanceiroController(FinanceiroService financeiro, PacienteService pacientes, AgendaService agenda) {
         this.financeiro = financeiro;
         this.pacientes = pacientes;
         this.agenda = agenda;
-        this.openFinance = openFinance;
     }
 
     @GetMapping
@@ -166,75 +160,6 @@ public class FinanceiroController {
         financeiro.excluirConta(id);
         ra.addFlashAttribute("ok", "Conta bancária excluída.");
         return "redirect:/financeiro";
-    }
-
-    @GetMapping(value = "/open-finance/token", produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    public Map<String, String> tokenOpenFinance() {
-        String fluxo = openFinance.fluxoConexao();
-        if ("pluggy".equals(fluxo)) {
-            return Map.of("fluxo", "pluggy", "accessToken", openFinance.tokenConexao());
-        }
-        return Map.of("fluxo", fluxo);
-    }
-
-    @GetMapping("/open-finance/ir")
-    public void irOpenFinance(@RequestParam Long contaId, HttpServletResponse res) throws IOException {
-        res.sendRedirect(openFinance.irAoBanco(contaId));
-    }
-
-    @GetMapping("/open-finance/bancos")
-    public void bancosOpenFinance(@RequestParam Long contaId, HttpServletResponse res) throws IOException {
-        res.sendRedirect(openFinance.irAoBanco(contaId));
-    }
-
-    @PostMapping("/open-finance/iniciar")
-    public void iniciarOpenFinance(@RequestParam Long contaId, @RequestParam String banco,
-                                   HttpServletResponse res) throws IOException {
-        res.sendRedirect(openFinance.irAoBanco(contaId, banco));
-    }
-
-    @GetMapping("/open-finance/redirecionar")
-    public void redirecionarOpenFinance(@RequestParam String state, HttpServletResponse res) throws IOException {
-        var pedido = openFinance.pedidoAutorizacao(state);
-        res.sendRedirect(openFinance.irAoBanco(pedido.contaId(), pedido.bancoId()));
-    }
-
-    @GetMapping("/open-finance/retorno")
-    public String retornoOpenFinance(@RequestParam(required = false) String state,
-                                     @RequestParam(required = false) String code,
-                                     @RequestParam(required = false) String error,
-                                     RedirectAttributes ra) {
-        if (error != null && !error.isBlank()) {
-            openFinance.cancelarRetorno(state);
-            ra.addFlashAttribute("erro", "O banco recusou o compartilhamento. Sem receptora no Diretório o sistema não inventa saldo nem extrato.");
-            return "redirect:/financeiro";
-        }
-        Long id = openFinance.concluirRetorno(state, code);
-        ra.addFlashAttribute("ok", "Consentimento registrado. Sem API real do banco, o caixa permanece sem movimento inventado.");
-        return "redirect:/financeiro?contaId=" + id;
-    }
-
-    @PostMapping("/contas/{id}/open-finance")
-    public String conectarOpenFinance(@PathVariable Long id, @RequestParam(required = false) String itemId,
-                                      RedirectAttributes ra) {
-        openFinance.conectar(id, itemId);
-        ra.addFlashAttribute("ok", "Banco autorizado. A conta foi vinculada ao Open Finance.");
-        return "redirect:/financeiro";
-    }
-
-    @PostMapping("/contas/{id}/open-finance/desconectar")
-    public String desconectarOpenFinance(@PathVariable Long id, RedirectAttributes ra) {
-        openFinance.desconectar(id);
-        ra.addFlashAttribute("ok", "Open Finance desconectado desta conta.");
-        return "redirect:/financeiro";
-    }
-
-    @PostMapping("/contas/{id}/open-finance/sync")
-    public String syncOpenFinance(@PathVariable Long id, RedirectAttributes ra) {
-        openFinance.sincronizarAgora(id);
-        ra.addFlashAttribute("ok", "Saldos atualizados pelo Open Finance.");
-        return "redirect:/financeiro?contaId=" + id;
     }
 
     @PostMapping

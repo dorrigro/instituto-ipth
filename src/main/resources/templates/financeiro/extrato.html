@@ -2,10 +2,11 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/>
+    <meta name="color-scheme" content="only light"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="robots" content="noindex,nofollow,noarchive"/>
     <title>Extrato bancário · IPTH</title>
-    <link rel="stylesheet" th:href="@{/css/app.css(v=21)}"/>
+    <link rel="stylesheet" th:href="@{/css/app.css(v=36)}"/>
 </head>
 <body class="extrato-folha" th:style="|--banco: ${extrato.conta.corBanco}|">
 <main class="extrato-papel">
@@ -37,7 +38,6 @@
         <tr>
             <th>Quando</th>
             <th>Movimento</th>
-            <th>Origem</th>
             <th>Descrição</th>
             <th>Paciente</th>
             <th>Valor</th>
@@ -49,7 +49,6 @@
         <tr th:each="l : ${extrato.itens}">
             <td th:text="${#temporals.format(l.criadoLocal, 'dd/MM/yyyy HH:mm')}">data</td>
             <td th:text="${l.tipo.rotulo}">Entrada</td>
-            <td th:text="${l.origem != null} ? ${l.origem.rotulo} : 'Clínica'">Clínica</td>
             <td th:text="${l.descricao}">—</td>
             <td th:text="${l.paciente != null} ? ${l.paciente.nomeCompleto} : '—'">—</td>
             <td class="mono" th:text="${l.valorFormatado}">R$</td>

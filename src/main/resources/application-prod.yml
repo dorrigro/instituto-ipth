@@ -1,4 +1,5 @@
 server:
+  address: 127.0.0.1
   port: ${HARMONIA_PORT:8443}
   servlet:
     session:
@@ -23,6 +24,3 @@ harmonia:
   master-key: ${HARMONIA_MASTER_KEY}
   pagamentos:
     public-base-url: ${HARMONIA_PUBLIC_URL:https://sysipth.com.br}
-  openfinance:
-    enabled: false
-    redirect-uri: ${HARMONIA_OF_REDIRECT_URI:https://sysipth.com.br/financeiro/open-finance/retorno}

@@ -44,13 +44,6 @@ public class Lancamento {
     private TipoLancamento tipo = TipoLancamento.ENTRADA;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 16)
-    private OrigemLancamento origem = OrigemLancamento.CLINICA;
-
-    @Column(name = "of_tx_id", length = 80)
-    private String ofTxId;
-
-    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 24)
     private MetodoPagamento metodo;
 
@@ -113,22 +106,6 @@ public class Lancamento {
 
     public void setTipo(TipoLancamento tipo) {
         this.tipo = tipo == null ? TipoLancamento.ENTRADA : tipo;
-    }
-
-    public OrigemLancamento getOrigem() {
-        return origem == null ? OrigemLancamento.CLINICA : origem;
-    }
-
-    public void setOrigem(OrigemLancamento origem) {
-        this.origem = origem == null ? OrigemLancamento.CLINICA : origem;
-    }
-
-    public String getOfTxId() {
-        return ofTxId;
-    }
-
-    public void setOfTxId(String ofTxId) {
-        this.ofTxId = ofTxId;
     }
 
     public MetodoPagamento getMetodo() {

@@ -75,14 +75,14 @@ public class ContaController {
     }
 
     private String destino(String voltar, HttpServletRequest req) {
-        String d = caminhoSeguro(voltar);
+        String d = CaminhoInterno.seguro(voltar);
         if (d == null) {
             String ref = req.getHeader("Referer");
             if (ref != null) {
                 try {
                     java.net.URI u = java.net.URI.create(ref);
                     if (req.getServerName().equalsIgnoreCase(u.getHost())) {
-                        d = caminhoSeguro(u.getPath() + (u.getQuery() == null ? "" : "?" + u.getQuery()));
+                        d = CaminhoInterno.seguro(u.getPath() + (u.getQuery() == null ? "" : "?" + u.getQuery()));
                     }
                 } catch (Exception ignored) {
                     // painel
@@ -93,15 +93,5 @@ public class ContaController {
             return "/painel";
         }
         return d;
-    }
-
-    private static String caminhoSeguro(String p) {
-        if (p == null || p.isBlank() || !p.startsWith("/") || p.startsWith("//") || p.contains("://") || p.contains("\\")) {
-            return null;
-        }
-        if (p.indexOf('\n') >= 0 || p.indexOf('\r') >= 0) {
-            return null;
-        }
-        return p;
     }
 }

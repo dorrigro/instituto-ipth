@@ -109,9 +109,11 @@ HARMONIA_MASTER_KEY=
 HARMONIA_DB_URL=jdbc:postgresql://127.0.0.1:5432/harmonia
 HARMONIA_DB_USER=ipth
 HARMONIA_DB_PASSWORD=
-HARMONIA_OPENFINANCE_ENABLED=false
-HARMONIA_MP_ACCESS_TOKEN=
-HARMONIA_MP_PUBLIC_KEY=
+HARMONIA_SICREDI_CLIENT_ID=
+HARMONIA_SICREDI_CLIENT_SECRET=
+HARMONIA_SICREDI_CHAVE_PIX=
+HARMONIA_SICREDI_CERT_P12=
+HARMONIA_SICREDI_CERT_SENHA=
 ```
 
 Gere a chave mestra uma única vez:
@@ -269,9 +271,9 @@ Configurações recomendadas:
 - sem cache para páginas e APIs dinâmicas;
 - cache somente para recursos estáticos;
 - WAF e proteção de bots com cuidado para não bloquear webhook;
-- regra específica para permitir o webhook do Mercado Pago;
+- regra específica para permitir o webhook Pix do Sicredi;
 - nenhuma página de autenticação Cloudflare Access diante de `/pagar/**` ou
-  `/api/cobrancas/notificacao`.
+  `/api/cobrancas/pix`.
 
 Não use modo Flexible: a aplicação precisa reconhecer a requisição original
 como HTTPS para cookies e URLs.
@@ -307,9 +309,9 @@ prepare o novo JAR e mantenha instruções de rollback compatíveis com o schema
 - Administrador de produção entra.
 - Paciente, sessão, prontuário e anexo funcionam.
 - Entrada/retirada e exportação funcionam.
-- Checkout cria URL HTTPS.
-- Retorno e webhook aprovam cobrança.
-- Open Finance permanece indisponível.
+- Cobrança Pix gera o link interno e, com credencial, o QR do Sicredi.
+- A página pública e o webhook só baixam depois de consultar a cobrança no Sicredi.
+- Conta com banco `Sicredi` mostra a marca verde no caixa e no extrato.
 - Reiniciar a VPS preserva banco e anexos.
 - Backup pode ser restaurado.
 

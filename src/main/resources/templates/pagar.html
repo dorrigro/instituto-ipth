@@ -2,36 +2,35 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/>
+    <meta name="color-scheme" content="only light"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="robots" content="noindex,nofollow,noarchive"/>
     <meta name="referrer" content="no-referrer"/>
     <title>Pagamento · Instituto Centro Terapêutico IPTH</title>
-    <link rel="stylesheet" th:href="@{/css/app.css(v=30)}"/>
+    <link rel="stylesheet" th:href="@{/css/app.css(v=36)}"/>
 </head>
 <body class="gate">
 <main class="card isolado pagar-card">
     <p class="kicker">Instituto Centro Terapêutico IPTH</p>
     <h1>Pagamento da sessão</h1>
-    <p th:if="${cobranca.paciente != null}" th:text="${cobranca.paciente.nomeCompleto}">Paciente</p>
+    <p th:if="${nomePublico != null and !#strings.isEmpty(nomePublico)}" th:text="${nomePublico}">Paciente</p>
     <p class="hint" th:text="${cobranca.descricao}">Sessão clínica</p>
     <p class="pagar-valor mono" th:text="${cobranca.valorFormatado}">R$ 0,00</p>
-    <p>
-        <span th:text="${cobranca.parcelaFormatada}">1x</span>
-        <span th:if="${cobranca.metodo != null}" th:text="' · ' + ${cobranca.metodo.rotulo}"> · Pix</span>
-    </p>
+    <p>Pix · Sicredi</p>
     <p>
         <span class="pill" th:classappend="${#strings.toLowerCase(cobranca.status)}"
               th:text="${cobranca.status.rotulo}">Pendente</span>
     </p>
     <p class="flash ok" th:if="${cobranca.status.name() == 'PAGA'}">Pagamento confirmado. Obrigado.</p>
-    <p class="flash bad" th:if="${retorno == 'failure' or retorno == 'rejected'}">O pagamento não foi concluído. Você pode tentar de novo.</p>
-    <p class="flash ok" th:if="${retorno == 'pending' and cobranca.status.name() != 'PAGA'}">Pagamento pendente. No Pix, aguarde a confirmação do banco. No boleto, pague o comprovante no prazo. A clínica dá baixa quando a Mercado Pago confirmar.</p>
-    <p class="hint" th:if="${cobranca.status.name() == 'PENDENTE' and cobranca.checkoutUrl == null}">Sem Checkout Pro neste ambiente. A recepção ou o financeiro confirma a baixa depois do Pix ou do cartão.</p>
-    <p class="hint" th:if="${cobranca.status.name() == 'PENDENTE' and cobranca.checkoutUrl != null}">Pix, cartão à vista, parcelamento e os demais meios habilitados na conta Mercado Pago.</p>
-    <p th:if="${cobranca.status.name() == 'PENDENTE' and cobranca.checkoutUrl != null}">
-        <a class="btn" th:href="${cobranca.checkoutUrl}">Pagar agora</a>
-    </p>
+    <div th:if="${cobranca.status.name() == 'PENDENTE' and pixQr != null}">
+        <img class="pix-qr" th:src="${pixQr}" alt="QR Code Pix"/>
+        <p class="hint">Abra o app do banco, escolha Pix e leia o QR. Ou copie o código abaixo.</p>
+        <textarea class="pix-cola" readonly rows="4" th:text="${cobranca.pixCopiaCola}">codigo</textarea>
+        <p><button class="btn" type="button" th:attr="data-copy=${cobranca.pixCopiaCola}">Copiar código Pix</button></p>
+    </div>
+    <p class="hint" th:if="${cobranca.status.name() == 'PENDENTE' and pixQr == null}">O Pix do Sicredi ainda não está ativo neste ambiente. A recepção ou o financeiro confirma a baixa.</p>
     <p class="hint" th:if="${cobranca.status.name() == 'CANCELADA'}">Esta cobrança foi cancelada. Fale com a recepção.</p>
 </main>
+<script th:src="@{/js/app.js(v=20)}"></script>
 </body>
 </html>

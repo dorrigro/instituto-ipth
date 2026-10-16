@@ -52,10 +52,10 @@
             <form th:action="@{/financeiro/contas}" method="post" class="grid two">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 <label>Nome da conta
-                    <input name="nome" required maxlength="80" placeholder="Ex.: PJ Itaú"/>
+                    <input name="nome" required maxlength="80" placeholder="Ex.: PJ Sicredi"/>
                 </label>
                 <label>Banco
-                    <input name="banco" maxlength="80" placeholder="Nome do banco"/>
+                    <input name="banco" maxlength="80" placeholder="Sicredi"/>
                 </label>
                 <label>Agência
                     <input name="agencia" maxlength="20"/>
@@ -173,14 +173,13 @@
         <header class="card-h"><h2 th:text="${contaId == null} ? 'Lançamentos de todas as contas' : 'Lançamentos desta conta'">Lançamentos</h2></header>
         <table class="tbl">
             <thead>
-            <tr><th>Quando</th><th>Conta</th><th>Movimento</th><th>Origem</th><th>Paciente</th><th>Valor</th><th>Método</th><th>Status</th><th></th></tr>
+            <tr><th>Quando</th><th>Conta</th><th>Movimento</th><th>Paciente</th><th>Valor</th><th>Método</th><th>Status</th><th></th></tr>
             </thead>
             <tbody>
             <tr th:each="l : ${itens}">
                 <td th:text="${#temporals.format(l.criadoLocal, 'dd/MM HH:mm')}">data</td>
                 <td th:text="${l.conta.nome}">Conta</td>
                 <td><span class="pill" th:classappend="${#strings.toLowerCase(l.tipo)}" th:text="${l.tipo.rotulo}">Entrada</span></td>
-                <td th:text="${l.origem != null} ? ${l.origem.rotulo} : 'Clínica'">Clínica</td>
                 <td th:text="${l.paciente != null} ? ${l.paciente.nomeCompleto} : '—'">Nome</td>
                 <td class="mono" th:text="${l.valorFormatado}">R$</td>
                 <td th:text="${l.metodo}">PIX</td>

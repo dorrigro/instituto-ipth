@@ -9,7 +9,6 @@ Pode:
 - acessar painel, pacientes e agenda;
 - criar, atualizar, ativar, desativar e excluir usuários;
 - alterar papéis e redefinir senhas;
-- manter os dados da instituição;
 - consultar os 200 eventos de auditoria mais recentes;
 - acessar o financeiro e confirmar cobranças;
 - cadastrar e editar pacientes;
@@ -90,7 +89,7 @@ Em `/admin/usuarios`, o administrador:
 - define nome, e-mail, papel e estado ativo;
 - troca papel;
 - redefine senha;
-- exclui membro quando as dependências permitem.
+- exclui membro. A autoria de cobranças, anexos e fichas passa para o administrador, e as sessões em que a pessoa era terapeuta são removidas.
 
 Política de senha:
 
@@ -100,9 +99,11 @@ Política de senha:
 - ao menos um número;
 - ao menos um símbolo.
 
-Ao excluir terapeuta, pacientes ficam sem terapeuta de referência e dados
-clínicos diretamente ligados às sessões daquele usuário podem ser removidos.
-Essa operação deve ser precedida de backup e revisão administrativa.
+Ao excluir um membro, pacientes ficam sem terapeuta de referência e os
+prontuários ligados às sessões em que ele era o terapeuta podem ser removidos.
+Cobranças, anexos e registros de ficha permanecem, com a autoria transferida
+para o administrador que exclui. Essa operação deve ser precedida de backup e
+revisão administrativa.
 
 ## Minha conta
 
@@ -116,17 +117,6 @@ Essa operação deve ser precedida de backup e revisão administrativa.
 
 Redirecionamentos de tema aceitam somente caminhos locais para impedir saída
 para domínio externo.
-
-## Instituição
-
-`/admin/clinica` mantém:
-
-- nome;
-- telefone;
-- cidade;
-- texto “Sobre”.
-
-O texto “Sobre” aparece na tela de login.
 
 ## Pacientes
 
@@ -233,8 +223,11 @@ Lançamentos registram:
 - valor em centavos;
 - método;
 - estado;
-- origem;
 - autoria e datas.
+
+A marca do Sicredi aparece no cartão da conta e no extrato quando o campo
+Banco contém “Sicredi”. Outros nomes usam o ícone genérico. O saldo não é
+buscado no banco: ele é a soma dos lançamentos pagos.
 
 Exportações:
 
@@ -243,13 +236,8 @@ Exportações:
 
 ## Cobranças
 
-Métodos do link:
-
-- Pix, sempre em uma parcela;
-- cartão de crédito, de 1 a 12 parcelas.
-
-Sem token do Mercado Pago, a cobrança interna e seu link público ainda podem ser
-gerados, mas não haverá URL externa de Checkout Pro.
+O link gera um Pix à vista na API do Sicredi. Sem credencial, o link interno
+existe e a baixa fica manual.
 
 Estados:
 
@@ -262,8 +250,8 @@ gerar e cancelar cobrança pendente.
 
 Rotas públicas:
 
-- `GET /pagar/{token}`: página pública de uma cobrança;
-- `GET|POST /api/cobrancas/notificacao`: callback do Mercado Pago.
+- `GET /pagar/{token}`: página pública com QR e copia e cola;
+- `POST /api/cobrancas/pix`: webhook do Sicredi.
 
 ## Notificações internas
 
@@ -282,7 +270,7 @@ Públicas:
 
 - `/entrar`;
 - `/pagar/{token}`;
-- `/api/cobrancas/notificacao`;
+- `/api/cobrancas/pix`;
 - recursos estáticos e páginas de erro.
 
 Autenticadas:
@@ -299,7 +287,3 @@ Por módulo:
 - `/prontuario/**`;
 - `/financeiro/**`;
 - `/api/cobrancas/**`.
-
-Rotas de Open Finance continuam no código sob `/financeiro/open-finance/**`,
-`/of/idp/**` e `/of/as/**`, mas a funcionalidade está desativada na
-configuração atual.
