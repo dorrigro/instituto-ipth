@@ -9,7 +9,6 @@ Pode:
 - acessar painel, pacientes e agenda;
 - criar, atualizar, ativar, desativar e excluir usuários;
 - alterar papéis e redefinir senhas;
-- manter os dados da instituição;
 - consultar os 200 eventos de auditoria mais recentes;
 - acessar o financeiro e confirmar cobranças;
 - cadastrar e editar pacientes;
@@ -118,17 +117,6 @@ revisão administrativa.
 
 Redirecionamentos de tema aceitam somente caminhos locais para impedir saída
 para domínio externo.
-
-## Instituição
-
-`/admin/clinica` mantém:
-
-- nome;
-- telefone;
-- cidade;
-- texto “Sobre”.
-
-O texto “Sobre” aparece na tela de login.
 
 ## Pacientes
 

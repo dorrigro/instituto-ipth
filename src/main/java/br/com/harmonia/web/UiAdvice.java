@@ -111,9 +111,6 @@ public class UiAdvice {
         if (path != null && path.startsWith("/pagar")) {
             return "erro";
         }
-        if (path != null && path.startsWith("/admin/clinica")) {
-            return "redirect:/admin/clinica";
-        }
         if (path != null && path.startsWith("/admin/auditoria")) {
             return "redirect:/admin/auditoria";
         }

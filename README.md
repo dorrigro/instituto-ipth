@@ -21,7 +21,7 @@ e acesso ao banco permanecem no backend Java.
 
 ## Módulos
 
-- Administração da equipe, papéis, instituição e auditoria.
+- Administração da equipe, papéis e auditoria.
 - Cadastro de pacientes e dados de recepção.
 - Agenda diária, presença, falta, remarcação e conclusão.
 - Prontuários de terapia e constelação, notas e anexos cifrados.

@@ -23,7 +23,6 @@
             <a th:if="${isFin}" th:href="@{/financeiro}" th:classappend="${titulo == 'Financeiro' or titulo == 'Sessões dos terapeutas'} ? ' on'">Financeiro</a>
             <a th:if="${isAdmin}" th:href="@{/admin/usuarios}" th:classappend="${titulo == 'Equipe'} ? ' on'">Equipe</a>
             <a th:if="${isAdmin}" th:href="@{/admin/auditoria}" th:classappend="${titulo == 'Auditoria'} ? ' on'">Auditoria</a>
-            <a th:if="${isAdmin}" th:href="@{/admin/clinica}" th:classappend="${titulo == 'Instituição'} ? ' on'">Instituição</a>
             <a th:href="@{/conta}" th:classappend="${titulo == 'Minha conta'} ? ' on'">Minha conta</a>
         </nav>
         <form class="sair" th:action="@{/sair}" method="post">
