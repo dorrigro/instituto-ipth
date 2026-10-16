@@ -5,17 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="robots" content="noindex,nofollow,noarchive"/>
     <meta name="referrer" content="no-referrer"/>
-    <link rel="stylesheet" th:href="@{/css/app.css(v=32)}"/>
+    <title>Entrar · Instituto Centro Terapêutico IPTH</title>
+    <link rel="stylesheet" th:href="@{/css/app.css(v=34)}"/>
 </head>
 <body class="gate">
 <main class="gate-card">
     <section class="gate-story">
-        <img class="gate-logo" th:src="@{/img/logo-ipth.png}" width="300" height="95" alt="IPTH Centro Psicoterapêutico Integrado"/>
+        <img class="gate-logo" th:src="@{/img/logo-ipth-white.png}" width="460" height="175" alt="IPTH Centro Psicoterapêutico Integrado"/>
+        <p>Espaço clínico para o cuidado ético. Cada acesso é autenticado, registrado e limitado ao seu papel.</p>
+        <blockquote>O sigilo não é um extra. É o chão da prática.</blockquote>
         <p class="gate-sobre" th:if="${clinica != null and !#strings.isEmpty(clinica.sobre)}" th:text="${clinica.sobre}">Sobre</p>
     </section>
     <section class="gate-form">
         <p class="kicker">Acesso interno</p>
-
+        <h2>Entrar no sistema</h2>
         <p class="flash bad" th:if="${param.erro}">Credenciais recusadas ou sessão bloqueada.</p>
         <p class="flash ok" th:if="${param.saida}">Sessão encerrada.</p>
         <form th:action="@{/entrar}" method="post" autocomplete="off">
@@ -28,6 +31,7 @@
             </label>
             <button type="submit" class="btn">Continuar</button>
         </form>
+        <p class="hint">Use apenas esta estação. Não compartilhe senha. Sessão expira em 20 minutos.</p>
     </section>
 </main>
 </body>
