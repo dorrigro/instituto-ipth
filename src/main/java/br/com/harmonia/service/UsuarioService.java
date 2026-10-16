@@ -7,17 +7,23 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.harmonia.domain.Cobranca;
 import br.com.harmonia.domain.Papel;
 import br.com.harmonia.domain.Sessao;
 import br.com.harmonia.domain.TemaVisual;
 import br.com.harmonia.domain.Usuario;
+import br.com.harmonia.repo.CobrancaRepository;
 import br.com.harmonia.repo.ConstelacaoRepository;
+import br.com.harmonia.repo.FichaAnexoRepository;
+import br.com.harmonia.repo.FichaNotaRepository;
+import br.com.harmonia.repo.FichaRegistroRepository;
 import br.com.harmonia.repo.LancamentoRepository;
 import br.com.harmonia.repo.PacienteRepository;
 import br.com.harmonia.repo.ProntuarioRepository;
 import br.com.harmonia.repo.SessaoRepository;
 import br.com.harmonia.repo.UsuarioRepository;
 import br.com.harmonia.security.SessaoAtual;
+import jakarta.persistence.EntityManager;
 
 @Service
 public class UsuarioService {
@@ -34,11 +40,18 @@ public class UsuarioService {
     private final ProntuarioRepository prontuarios;
     private final ConstelacaoRepository constelacoes;
     private final LancamentoRepository lancamentos;
+    private final CobrancaRepository cobrancas;
+    private final FichaAnexoRepository anexos;
+    private final FichaNotaRepository notas;
+    private final FichaRegistroRepository registros;
+    private final EntityManager em;
 
     public UsuarioService(UsuarioRepository repo, PasswordEncoder encoder, AuditoriaService auditoria,
                           SessaoAtual sessao, PacienteRepository pacientes, SessaoRepository sessoes,
                           ProntuarioRepository prontuarios, ConstelacaoRepository constelacoes,
-                          LancamentoRepository lancamentos) {
+                          LancamentoRepository lancamentos, CobrancaRepository cobrancas,
+                          FichaAnexoRepository anexos, FichaNotaRepository notas,
+                          FichaRegistroRepository registros, EntityManager em) {
         this.repo = repo;
         this.encoder = encoder;
         this.auditoria = auditoria;
@@ -48,6 +61,11 @@ public class UsuarioService {
         this.prontuarios = prontuarios;
         this.constelacoes = constelacoes;
         this.lancamentos = lancamentos;
+        this.cobrancas = cobrancas;
+        this.anexos = anexos;
+        this.notas = notas;
+        this.registros = registros;
+        this.em = em;
     }
 
     public List<Usuario> todos() {
@@ -163,13 +181,34 @@ public class UsuarioService {
             p.setTerapeuta(null);
             pacientes.save(p);
         }
+        Usuario substituto = sessao.obrigatorio();
+        for (Cobranca c : cobrancas.findByCriadoPorId(id)) {
+            c.setCriadoPor(substituto);
+            cobrancas.save(c);
+        }
+        for (var a : anexos.findByCriadoPorId(id)) {
+            a.setCriadoPor(substituto);
+            anexos.save(a);
+        }
+        for (var n : notas.findByAtualizadoPorId(id)) {
+            n.setAtualizadoPor(substituto);
+            notas.save(n);
+        }
+        for (var r : registros.findByTerapeutaId(id)) {
+            r.setTerapeuta(substituto);
+            registros.save(r);
+        }
         for (Sessao s : sessoes.findByTerapeutaId(id)) {
+            for (Cobranca c : cobrancas.findBySessaoId(s.getId())) {
+                c.setSessao(null);
+                cobrancas.save(c);
+            }
+            em.flush();
             constelacoes.deleteBySessaoId(s.getId());
             prontuarios.deleteBySessaoId(s.getId());
             lancamentos.findBySessaoId(s.getId()).ifPresent(lancamentos::delete);
             sessoes.delete(s);
         }
-        Usuario substituto = sessao.obrigatorio();
         for (Sessao s : sessoes.findByCriadoPorId(id)) {
             s.setCriadoPor(substituto);
             sessoes.save(s);
@@ -180,6 +219,7 @@ public class UsuarioService {
         }
         constelacoes.deleteByTerapeutaId(id);
         prontuarios.deleteByTerapeutaId(id);
+        em.flush();
         repo.delete(u);
         auditoria.registrar(substituto, "EXCLUIR", "USUARIO", u.getLogin(), sessao.ip(), u.getPapel().name());
     }

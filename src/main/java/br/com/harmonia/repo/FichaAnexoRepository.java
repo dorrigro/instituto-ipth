@@ -16,4 +16,6 @@ public interface FichaAnexoRepository extends JpaRepository<FichaAnexo, Long> {
     List<FichaAnexo> findByPacienteId(Long pacienteId);
 
     void deleteByPacienteId(Long pacienteId);
+
+    List<FichaAnexo> findByCriadoPorId(Long criadoPorId);
 }

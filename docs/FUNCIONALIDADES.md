@@ -90,7 +90,7 @@ Em `/admin/usuarios`, o administrador:
 - define nome, e-mail, papel e estado ativo;
 - troca papel;
 - redefine senha;
-- exclui membro quando as dependências permitem.
+- exclui membro. A autoria de cobranças, anexos e fichas passa para o administrador, e as sessões em que a pessoa era terapeuta são removidas.
 
 Política de senha:
 
@@ -100,9 +100,11 @@ Política de senha:
 - ao menos um número;
 - ao menos um símbolo.
 
-Ao excluir terapeuta, pacientes ficam sem terapeuta de referência e dados
-clínicos diretamente ligados às sessões daquele usuário podem ser removidos.
-Essa operação deve ser precedida de backup e revisão administrativa.
+Ao excluir um membro, pacientes ficam sem terapeuta de referência e os
+prontuários ligados às sessões em que ele era o terapeuta podem ser removidos.
+Cobranças, anexos e registros de ficha permanecem, com a autoria transferida
+para o administrador que exclui. Essa operação deve ser precedida de backup e
+revisão administrativa.
 
 ## Minha conta
 

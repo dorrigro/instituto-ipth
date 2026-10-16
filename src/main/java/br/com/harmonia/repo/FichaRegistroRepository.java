@@ -17,4 +17,6 @@ public interface FichaRegistroRepository extends JpaRepository<FichaRegistro, Lo
     java.util.Optional<FichaRegistro> findByIdAndPaciente(@Param("rid") Long id, @Param("pid") Long pacienteId);
 
     void deleteByPacienteId(Long pacienteId);
+
+    List<FichaRegistro> findByTerapeutaId(Long terapeutaId);
 }

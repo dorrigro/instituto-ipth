@@ -20,4 +20,8 @@ public interface CobrancaRepository extends JpaRepository<Cobranca, Long> {
     List<Cobranca> findByPacienteIdOrderByCriadoEmDesc(@Param("pid") Long pacienteId);
 
     void deleteByPacienteId(Long pacienteId);
+
+    List<Cobranca> findByCriadoPorId(Long criadoPorId);
+
+    List<Cobranca> findBySessaoId(Long sessaoId);
 }
